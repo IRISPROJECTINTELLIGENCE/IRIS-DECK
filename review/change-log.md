@@ -3,6 +3,11 @@
 Substantive changes to the deck, newest first. Versions are the Slides artifact's version numbers; the repository baseline is v307 as published on 29 October 2026 (artifact version id 1793270675-17c7, which also carries the owner's in-page edits made after v307 and before the baseline copy).
 
 
+## 29 November 2026, 15:52: slide 6 lead states the architecture (v850, 1795931562-fca6)
+
+- Owner comment on slide 6 ("needs source-linked and traceable logic, and other value props of the architecture"). Lead now: "Read-only: nothing written back or replaced, and no change to how the builder works. Source-linked: each figure opens the record it came from. Traceable: fixed rules, so each finding can be checked step by step. The QS and site inspection stay." Two lines at 26px, measured (1613 and about 1225 of 1664px); ends above the diagram. Each claim matches the proof of concept (drill-down to the record; deterministic rules, per the notes).
+- Owner's in-page edits synced: slide 6 heading "IRIS plugs into those systems and shows what is putting time, cost and quality at risk.", a seventh source box "Other systems, by adapter", lead trimmed before this change; slide 5 Project A "the lender's reports" and "$5.8M of budgeted work unpriced".
+
 ## 28 November 2026, 16:24: slide 2 spacing; slide 5 footer reverted (v844, v846)
 
 - Slide 2 (owner comment): rows spaced from 12px to 18px top and bottom so the table runs to about 915px; built on the owner's in-page edit ("A private lender has confirmed the product's value proposition.").
