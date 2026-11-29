@@ -59,7 +59,7 @@ review/review-decisions.md    numbered decisions and approvals by the project ow
 
 ## Claims discipline
 
-Every material claim is one of: **verified fact** (dated public source in `research/source-register.md`), **founder observation** (labelled on the slide), **illustrative example** (slide 7), **modelled assumption** (workbook), **demonstrated MVP capability**, **planned capability**, or **unvalidated commercial hypothesis**. The deck must not claim: paying customers; completed recovery work; independent certification of cost to complete; universal API coverage; proven accuracy or security certification; a guaranteed mandate; guaranteed recovery outcomes; countercyclical revenue. Keep `review/claims-register.md` current.
+Every material claim is one of: **verified fact** (dated public source in `research/source-register.md`), **founder observation** (labelled on the slide), **illustrative example** (slide 7), **modelled assumption** (workbook), **demonstrated MVP capability**, **planned capability**, or **unvalidated commercial hypothesis**. The deck must not claim: paying customers; completed recovery work; independent certification of cost to complete; universal API coverage; proven accuracy or security certification; a guaranteed mandate; guaranteed recovery outcomes; countercyclical revenue. It must not state what lenders want or will buy as fact: we do not know, so demand is written as the directors' view ("we expect") and in measured terms (owner, 29 November 2026). Keep `review/claims-register.md` current.
 
 ## The financial model is a controlled source
 
