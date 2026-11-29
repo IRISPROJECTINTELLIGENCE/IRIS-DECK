@@ -397,3 +397,5 @@ Edits proposed in Claude's self-assessment on issue #1 (E1–E8), accepted with 
 ## Earlier (24–26 October 2026, v153 → v162)
 
 About 35 owner comment threads actioned: problem narrative broadened; "report" replaced by "self-populating dashboard with drill-down and chat"; API-only connection; share drive added to the systems slide; evidence figures altered; A1 lender pack re-ranked (quality, security, claims and disputes, time bars raised); preempting-questions slide added; valuation cap raised to $7.5M; close slide rebuilt.
+
+- 29 Nov 2026 18:25, slide 3 (v909): at the owner's direction the left headline "Monthly" became "9 months / before the lender learned the job was $4.4M over its reports", from Project A on slide 5 (altered record set, tagged on the slide as one of the three real jobs); Today line and notes updated. Owner's in-page layout edits synced.
