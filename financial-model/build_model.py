@@ -1085,6 +1085,131 @@ for term in (
 ):
     htext(term)
 
+# ---------------------------------------------------------------- One page
+# The base case on a single sheet, year by year: what comes in, what goes out, what is left, and the numbers that
+# drive it. Every figure is a link to the monthly sheets, the Summary or the Inputs, so nothing here is typed in.
+wo = wb.create_sheet("One page")
+setw(wo, {"A": 84, "B": 14, "C": 14, "D": 14, "E": 14, "F": 14})
+nm, R = SHEETS["base"]
+orow = 1
+F_AVG = '[<1]0.000;[<10]0.00;#,##0.0'
+YEAR_HEADS = [f"Year {yy}" for yy in range(1, YEARS + 1)]
+
+
+def otext(text, bold=False, size=11, italic=False):
+    global orow
+    c = wo.cell(row=orow, column=1, value=text)
+    c.font = font(bold=bold, italic=italic, size=size)
+    c.alignment = Alignment(wrap_text=True, vertical="top")
+    orow += 1
+
+
+def ohead(title, cols):
+    """A section heading with its column headings, ruled underneath."""
+    global orow
+    orow += 1
+    c = wo.cell(row=orow, column=1, value=title)
+    c.font = font(bold=True)
+    for i, name in enumerate(cols):
+        h = wo.cell(row=orow, column=2 + i, value=name)
+        h.font = font(bold=True)
+        h.alignment = Alignment(horizontal="right")
+    for col in range(1, 7):
+        wo.cell(row=orow, column=col).border = BOTTOMLINE
+    orow += 1
+
+
+def oline(text, fn, fmt, bold=False, topline=False, n=YEARS):
+    """A line with one figure in each column: fn(i) gives the formula for column i (0 is the first)."""
+    global orow
+    c = wo.cell(row=orow, column=1, value=text)
+    c.font = font(bold=bold)
+    c.alignment = Alignment(wrap_text=True, vertical="top")
+    for i in range(n):
+        v = wo.cell(row=orow, column=2 + i, value=fn(i))
+        v.number_format = fmt
+        v.font = font(bold=bold)
+        if topline:
+            v.border = TOPLINE
+    orow += 1
+
+
+def o_base(key):  # the yearly figure on the Base sheet
+    return lambda i: f"={nm}!${CL(YCOL[i + 1])}${R[key]}"
+
+
+def o_avg(key):  # the average of the twelve months of the year on the Base sheet
+    return lambda i: f"=AVERAGE({nm}!${mcol(12 * i + 1)}${R[key]}:${mcol(12 * i + 12)}${R[key]})"
+
+
+def o_summ(key):  # the base-case yearly figure on the Summary
+    return lambda i: f"=Summary!${CL(colstart['base'] + i)}${S[key]}"
+
+
+def o_case_y5(key):  # the Year 5 figure on the Summary for each case
+    return lambda i: f"=Summary!${CL(colstart[CASES[i][0]] + YEARS - 1)}${S[key]}"
+
+
+def o_case_inp(key, div=""):  # an input for each case
+    return lambda i: f"=Inputs!${CASES[i][1]}${REF[key]}{div}"
+
+
+otext("IRIS financial model on one page", bold=True, size=14)
+otext("The base case, which is the plan. Australian dollars. Year 1 starts in the month the pre-seed round closes. Every figure is taken from the "
+      "month-by-month calculation on the Base sheet, so it changes when an input on the Inputs sheet changes.", italic=True)
+
+ohead("1. Money coming in", YEAR_HEADS)
+otext("IRIS for Lenders: the developer pays a yearly fee on each loan that uses IRIS", bold=True)
+oline("Lenders requiring IRIS, at the end of the year", o_base("lenders"), F_CNT)
+oline("Loans using IRIS, at the end of the year", o_base("livef"), F_CNT)
+oline("Loans using IRIS, on average through the year", o_avg("livef"), F_AVG)
+oline(f"Fee for one loan for a year ({V['bps'] / 100:.2f}% of the average ${V['fac_avg']:,.0f}M loan)", lambda i: f"=Summary!$B${UER['fee_af']}", F_MONEY)
+oline("Lender revenue: the average number of loans × the fee", o_base("rev_f"), F_MONEY, bold=True)
+orow += 1
+otext("IRIS for Builders: the builder pays a subscription for each job on IRIS", bold=True)
+oline("Builders paying, at the end of the year", o_base("builders"), F_CNT)
+oline("Builder jobs on IRIS, at the end of the year", o_base("paid"), F_CNT)
+oline("Builder jobs on IRIS, on average through the year", o_avg("paid"), F_AVG)
+oline(f"Subscription for one job for a year (${V['price_b']:,.0f} a month)", lambda i: f"=Summary!$B${UER['fee_ab']}", F_MONEY)
+oline("Builder revenue: the average number of jobs × the subscription", o_base("rev_b"), F_MONEY, bold=True)
+orow += 1
+otext("Assessments: a fixed fee to assess a troubled project", bold=True)
+oline("Assessments in the year", o_summ("ass"), F_CNT1)
+oline("Fee for each assessment", lambda i: f"=Inputs!$B${REF['assess_fee']}", F_MONEY)
+oline("Assessment revenue: the number of assessments × the fee", o_base("rev_a"), F_MONEY, bold=True)
+orow += 1
+oline("Total revenue", o_base("rev"), F_MONEY, bold=True, topline=True)
+
+ohead("2. Money going out", YEAR_HEADS)
+oline(f"People on the team, at the end of the year (capped at {V['team_cap']})", o_base("head"), F_CNT)
+oline("Salaries, with superannuation", o_summ("c_people"), F_MONEY)
+oline("Everything else (platform, sales costs, legal, insurance, office, contingency)",
+      lambda i: "=" + "+".join(f"Summary!${CL(colstart['base'] + i)}${S[k]}" for k in ("c_plat", "c_go", "c_cont")), F_MONEY)
+oline("Total costs", o_summ("cost"), F_MONEY, bold=True, topline=True)
+
+ohead("3. What is left", YEAR_HEADS)
+oline("Operating profit (EBITDA): revenue less costs. Brackets mean a loss.", o_base("op"), F_MONEY, bold=True)
+oline(f"Money raised from investors (${V['safe'] / 1000:,.0f}K pre-seed, then an assumed ${V['seed'] / 1e6:,.0f}M seed in month {V['seed_m']})",
+      lambda i: f"={nm}!${CL(YCOL[i + 1])}${R['in_safe']}+{nm}!${CL(YCOL[i + 1])}${R['in_seed']}", F_MONEY)
+oline("Cash at the end of the year (last year's cash + operating profit + money raised)", o_base("cash1"), F_MONEY, bold=True)
+
+ohead("4. The numbers that drive it, in each case", [name for _, _, name in CASES])
+oline("Lenders requiring IRIS by the end of Year 5 (a company target)", o_case_y5("lenders"), F_CNT, n=3)
+oline("New loans each lender puts on IRIS a month, once it has started", o_case_inp("per_lender"), "0.0", n=3)
+oline("Existing loans each lender brings onto IRIS when it starts", o_case_inp("book_fac"), F_CNT, n=3)
+oline("Average size of a loan using IRIS, in $ million", o_case_inp("fac_avg"), F_CNT, n=3)
+oline("Fee on each loan, as a share of the loan a year", o_case_inp("bps", "/10000"), "0.000%", n=3)
+oline("Builder subscription for each job, a month", o_case_inp("price_b"), F_MONEY, n=3)
+oline("Most people on the team at any time", o_case_inp("team_cap"), F_CNT, n=3)
+orow += 1
+oline("Result in Year 5: loans using IRIS at the end of the year", o_case_y5("livef"), F_CNT, n=3)
+oline("Result in Year 5: total revenue", o_case_y5("rev"), F_MONEY, bold=True, n=3)
+oline("Result in Year 5: operating profit (EBITDA)", o_case_y5("op"), F_MONEY, bold=True, n=3)
+orow += 1
+otext("The number of lenders is a company target and the largest single assumption in the plan. To test any number, change it on the Inputs sheet "
+      "(column B is the base case, C the upside, D the conservative) and every figure on this page updates. The How it works sheet explains each step "
+      "in words, and the Base sheet shows the same calculation month by month.", italic=True)
+
 # ---------------------------------------------------------------- Read me
 wr = wb.create_sheet("Read me", 0)
 setw(wr, {"A": 120})
@@ -1098,12 +1223,13 @@ lines = [
      "Builders pay $3,500 a month for each live job. And lenders, receivers or administrators pay a fixed $35,000 fee to have a troubled project assessed.", font()),
     ("", None),
     ("How to read this workbook", font(bold=True)),
-    ("1. Start with How it works. It walks through the model in nine steps with the base-case figures, says in words what each row of the monthly calculation does, and explains the terms used.", font()),
-    ("2. Summary shows five years for each case: revenue, costs, profit, cash and the main counts, plus what one loan earns and the market size.", font()),
-    ("3. Inputs holds every assumption. Columns B, C and D are the three cases; column G says where each number comes from. Every other number in the workbook is a formula, so changing an input updates every sheet.", font()),
-    ("4. Base, Upside and Conservative are the month-by-month calculation, 60 months each, with yearly figures at the right.", font()),
-    ("5. Market works out the size of the total, serviceable and obtainable market (explained on How it works).", font()),
-    ("6. Sensitivities shows what happens to Year 5 revenue, profit and cash when one input changes, and in the downside cases.", font()),
+    ("1. Start with One page. It shows the plan on a single sheet, year by year: what comes in, what goes out, what is left, and the handful of numbers that drive it.", font()),
+    ("2. How it works walks through the same model in nine steps with the base-case figures, says in words what each row of the monthly calculation does, and explains the terms used.", font()),
+    ("3. Summary shows five years for each case: revenue, costs, profit, cash and the main counts, plus what one loan earns and the market size.", font()),
+    ("4. Inputs holds every assumption. Columns B, C and D are the three cases; column G says where each number comes from. Every other number in the workbook is a formula, so changing an input updates every sheet.", font()),
+    ("5. Base, Upside and Conservative are the month-by-month calculation, 60 months each, with yearly figures at the right.", font()),
+    ("6. Market works out the size of the total, serviceable and obtainable market (explained on How it works).", font()),
+    ("7. Sensitivities shows what happens to Year 5 revenue, profit and cash when one input changes, and in the downside cases.", font()),
     ("", None),
     ("Types of number (Inputs sheet, column F)", font(bold=True)),
     ("Reported: from a named published source. Measured: a published statistic. Estimate: the company's estimate, with its reasoning. "
@@ -1138,8 +1264,9 @@ for sheet in wb.worksheets:
     sheet.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
     sheet.page_setup.fitToWidth = 1
     sheet.page_setup.fitToHeight = 0
-# Reading order: Read me, How it works, Summary, Sensitivities, Market, Inputs, then the three monthly sheets.
-ORDER = ["Read me", "How it works", "Summary", "Sensitivities", "Market", "Inputs", "Base", "Upside", "Conservative"]
+wo.page_setup.fitToHeight = 1  # the One page sheet prints on a single page
+# Reading order: One page, Read me, How it works, Summary, Sensitivities, Market, Inputs, then the three monthly sheets.
+ORDER = ["One page", "Read me", "How it works", "Summary", "Sensitivities", "Market", "Inputs", "Base", "Upside", "Conservative"]
 wb._sheets = [wb[n] for n in ORDER if n in wb.sheetnames] + [s for s in wb.worksheets if s.title not in ORDER]
 wb.active = 0
 wb.properties.title = "IRIS five-year model"
