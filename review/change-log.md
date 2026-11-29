@@ -3,6 +3,12 @@
 Substantive changes to the deck, newest first. Versions are the Slides artifact's version numbers; the repository baseline is v307 as published on 29 October 2026 (artifact version id 1793270675-17c7, which also carries the owner's in-page edits made after v307 and before the baseline copy).
 
 
+## 29 November 2026, 17:20: financial model in plain English (workbook only; no figure changed)
+
+- Owner: the model must be easy to follow, with no shorthand. Every heading, row label, unit and note in `IRIS_model_5y.xlsx` rewritten in plain words: "loan" for facility, "loans using IRIS" and "lenders requiring IRIS" for "under the condition", 0.15% beside 15 basis points, TAM, SAM, SOM and EBITDA spelled out, no decision numbers, "re-papering", "run rate", "C&I", "PI" or "ML".
+- New How it works sheet after the Read me: the model in nine steps with live base-case figures, every row of the monthly sheets explained in words, and the terms used. Read me rewritten to point to it. The "first month cash falls below zero" checks read "None" instead of 99; label columns widened so nothing is cut off.
+- Checks: all 10,269 numeric cells match the previous build (Sensitivities included); 26 sensitivity runs re-made with the new labels and identical results; recalc 0 errors; deck tie-out 87 checks, 0 failed (`tie_out.py` and `sensitivities.py` now look up the new labels). D-48 look kept: Calibri 11, black, no fills.
+
 ## 29 November 2026, 16:26: slide 13 contacts as two plain lines (v866, 1795933607-4f09)
 
 - Owner: the v865 contact block (four aligned columns, bold names, an empty cell under the lead-in) read as poorly formatted. Next steps is now one paragraph of two lines, set like the row above it: "Book a walk-through: James on +61 409 383 030 or Gopesh on +61 436 112 249." then both emails. Measured 881 and 890px of 1,260; the block height and the runway note are as in v865.
