@@ -3,6 +3,13 @@
 Substantive changes to the deck, newest first. Versions are the Slides artifact's version numbers; the repository baseline is v307 as published on 29 October 2026 (artifact version id 1793270675-17c7, which also carries the owner's in-page edits made after v307 and before the baseline copy).
 
 
+## 29 November 2026, 16:21: slide 6 builders cell; slide 13 phone numbers (v855, 1795933056-1fd2; v865, 1795933306-cd77)
+
+- Slide 6 (owner comment, "needs to be 3 lines to match the two next to it"): IRIS for Builders now reads "The same view, first. The builder protects its margin by fixing problems while they are still cheap. $3,500 a month per live job." Measured three lines at 528px (476, 478, 392), the price whole on the third line; the row height is unchanged because the other two cells were already three lines.
+- Slide 13 (owner comment, "add our phone numbers in here"): Next steps is two aligned lines, one per director, with name, mobile and email (numbers as in the slide notes, +61 format); "Book a walk-through" leads the first line. Measured: the widest email is 442px in a 526px column. The runway note moved up from 771.5px to 746px so the taller bottom block clears it, with about 21px above and below the note.
+- Owner's in-page spacing synced: slides 6, 7, 8, 9 and 13 (main blocks moved down 8 to 18px, footers re-centred or anchored to the bottom, slide 13's bottom block anchored at 128px).
+- Checks: banned words clean (two "read-only" hits), tie-out 87 checks, 0 failed.
+
 ## 29 November 2026, 15:52: slide 6 lead states the architecture (v850, 1795931562-fca6)
 
 - Owner comment on slide 6 ("needs source-linked and traceable logic, and other value props of the architecture"). Lead now: "Read-only: nothing written back or replaced, and no change to how the builder works. Source-linked: each figure opens the record it came from. Traceable: fixed rules, so each finding can be checked step by step. The QS and site inspection stay." Two lines at 26px, measured (1613 and about 1225 of 1664px); ends above the diagram. Each claim matches the proof of concept (drill-down to the record; deterministic rules, per the notes).
