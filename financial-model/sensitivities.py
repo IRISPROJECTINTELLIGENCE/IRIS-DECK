@@ -3,10 +3,10 @@
 Run: python3 sensitivities.py <recalc.py>   (writes sensitivities.json beside this file)
 build_model.py then prints the table on the Sensitivities sheet. Each variant changes the base case only.
 """
-import json, os, subprocess, sys, tempfile
-import openpyxl
+import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 RECALC = sys.argv[1]
 B = lambda b: None  # placeholder
 
@@ -42,21 +42,12 @@ VARIANTS = [
 ]
 
 def run(override):
-    with tempfile.TemporaryDirectory() as d:
-        out = os.path.join(d, "m.xlsx")
-        env = dict(os.environ, IRIS_OVERRIDE=json.dumps(override), IRIS_NO_SENS="1")
-        subprocess.run([sys.executable, os.path.join(HERE, "build_model.py"), out], check=True, env=env, capture_output=True)
-        r = subprocess.run([sys.executable, RECALC, out, "120"], capture_output=True, text=True)
-        assert '"errors_found"' not in r.stdout and '"success"' in r.stdout, r.stdout
-        S = openpyxl.load_workbook(out, data_only=True)["Summary"]
-        def row(l):
-            for i in range(1, S.max_row + 1):
-                v = S.cell(row=i, column=1).value
-                if isinstance(v, str) and v.startswith(l): return i
-        g = lambda l, c=6: S.cell(row=row(l), column=c).value
-        return {"rev5": g("Total revenue"), "ebitda5": g("Operating profit"), "arr60": g("Annual revenue rate at year end"),
-                "low_cash": g("Lowest cash balance with the seed (base)", 2), "ebitda3": g("Operating profit", 4),
-                "neg_month": g("First month cash with the seed falls below zero (base)", 2)}
+    """One run of the base case with the override; the figures the Sensitivities sheet prints."""
+    from scenarios import run as run_case
+    v = run_case(1, override)
+    return {"rev5": v["rev"][4], "ebitda5": v["ebitda"][4], "arr60": v["arr"][4], "low_cash": v["low_cash"],
+            "ebitda3": v["ebitda"][2], "neg_month": v["neg_month"]}
+
 
 results = {"base": run({}), "variants": []}
 for v in VARIANTS:

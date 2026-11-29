@@ -18,6 +18,11 @@ the model step by step. No input or formula changed.
 29 November 2026, later (owner): the workbook is cut back to a clean institutional model. The Read me and How it works
 sheets are removed, the paragraphs and long notes are removed, and each input carries a short source (sources.py).
 The full reasoning for each input stays in basis.py. No input or formula changed.
+29 November 2026, later again (owner: build it as an experienced VC analyst would): one live case chosen by a
+scenario switch on the Inputs sheet, one monthly sheet (Model) in place of three, a one-page Summary in A$000 that
+mirrors the table on slide 11, a Unit economics sheet, and the three cases compared as saved values on the
+Sensitivities sheet (scenarios.py writes scenarios.json). Inputs and formulas are unchanged; a start month outside
+the five years is read as 999 by the Live column.
 """
 import sys
 import openpyxl
@@ -32,6 +37,8 @@ from sources import SRC
 # Sensitivity runs pass input changes as JSON: {"key": [base, upside, conservative]} or {"table:lenders_shift": months}.
 OVERRIDE = json.loads(os.environ.get("IRIS_OVERRIDE", "{}"))
 SENS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sensitivities.json")
+SCEN_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scenarios.json")
+SCEN = int(os.environ.get("IRIS_SCENARIO", "1"))  # 1 Base, 2 Upside, 3 Conservative
 FONT = "Calibri"
 BLUE = BLACK = GREEN = GREY = "000000"  # one text colour: inputs sit on the Inputs sheet, the rest is formula
 
@@ -72,21 +79,53 @@ def setw(ws, widths):
         ws.column_dimensions[col].width = w
 
 
-setw(wi, {"A": 58, "B": 13, "C": 13, "D": 13, "E": 26, "F": 18, "G": 62})
-wi["A1"] = "IRIS five-year model: inputs"
+setw(wi, {"A": 58, "B": 13, "C": 13, "D": 13, "E": 14, "F": 26, "G": 66})
+SEL = "$B$2"  # the scenario switch
+wi["A1"] = "Inputs"
 wi["A1"].font = font(bold=True, size=14)
-wi["A2"] = "A$, excluding GST. Month 1 is the month the pre-seed round closes. A blank start month falls outside the five years."
-wi["A2"].font = font(GREY, italic=True)
-for i, h in enumerate(["Input", "Base", "Upside", "Conservative", "Unit", "Type", "Source"], 1):
+wi["A2"] = "Scenario: 1 Base, 2 Upside, 3 Conservative"
+wi["A2"].font = font(bold=True)
+wi["B2"] = SCEN
+wi["B2"].font = font(bold=True)
+wi["B2"].number_format = F_INT
+wi["B2"].border = Border(top=Side(style="thin"), bottom=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"))
+from openpyxl.worksheet.datavalidation import DataValidation
+_dv = DataValidation(type="whole", operator="between", formula1="1", formula2="3", allow_blank=False, showErrorMessage=True,
+                     errorTitle="Scenario", error="Enter 1 (Base), 2 (Upside) or 3 (Conservative).")
+wi.add_data_validation(_dv)
+_dv.add("B2")
+wi["A3"] = "A$, excluding GST. Month 1 is the month the pre-seed round closes. A dash is a start month outside the five years."
+for i, h in enumerate(["Input", "Live", "Base", "Upside", "Conservative", "Unit", "Basis"], 1):
     c = wi.cell(row=4, column=i, value=h)
     c.font = font(bold=True)
     c.border = BOTTOMLINE
-    if 2 <= i <= 4:
+    if 2 <= i <= 5:
         c.alignment = Alignment(horizontal="right")
-    elif i == 5:
+    elif i == 6:
         c.alignment = Alignment(indent=1)
 wi.freeze_panes = "A5"
 row = 5
+
+
+TABLE_TYPE = {"lenders": "Company target", "builders": "Company target", "hires": "Company decision", "sal": "Estimate"}
+
+
+def basis(typ, source):
+    """The Basis column: the type of number, then a short source where there is one."""
+    return typ if not source else (f"{typ}: {source}" if typ else source)
+
+
+def live(r, fmt, blank_ok=False):
+    """The Live column: the value of the selected scenario. A blank start month reads as 999 (never)."""
+    c = wi.cell(row=r, column=2)
+    rng = f"$C{r}:$E{r}"
+    if blank_ok:
+        c.value = f'=IF(INDEX({rng},{SEL})="",999,INDEX({rng},{SEL}))'
+        c.number_format = '[=999]"-";' + fmt
+    else:
+        c.value = f"=INDEX({rng},{SEL})"
+        c.number_format = fmt
+    c.font = font()
 
 
 def section(title):
@@ -94,8 +133,6 @@ def section(title):
     row += 1
     c = wi.cell(row=row, column=1, value=title)
     c.font = font(bold=True)
-    for col in range(1, 8):
-        wi.cell(row=row, column=col).fill = FILL_SEC
     row += 1
 
 
@@ -113,52 +150,44 @@ def inp(key, label, base, up, cons, unit, typ, source, fmt, key_decision=False):
         base, up, cons = OVERRIDE[key]
     VAL[key] = base
     wi.cell(row=row, column=1, value=label).font = font()
-    for col, val in ((2, base), (3, up), (4, cons)):
+    for col, val in ((3, base), (4, up), (5, cons)):
         c = wi.cell(row=row, column=col, value=(None if val == 999 else val))
         c.font = font(BLUE)
         c.number_format = fmt
-        if key_decision:
-            c.fill = FILL_KEY
-    u = wi.cell(row=row, column=5, value=unit)
+    live(row, fmt, blank_ok=(999 in (base, up, cons)))
+    u = wi.cell(row=row, column=6, value=unit)
     u.font = font(GREY)
     u.alignment = Alignment(indent=1)  # a gap between the right-aligned figures and their unit
-    wi.cell(row=row, column=6, value=typ).font = font(GREY)
-    s = wi.cell(row=row, column=7, value=source or None)
-    s.font = font(GREY)
+    wi.cell(row=row, column=7, value=basis(typ, source)).font = font(GREY)
     REF[key] = row
     row += 1
 
 
 def derived(key, label, fn, unit, source, fmt):
-    """A row on the Inputs sheet worked out from other inputs: one formula for each case."""
+    """A row on the Inputs sheet worked out from other inputs: one formula for the live column and each case."""
     global row
     wi.cell(row=row, column=1, value=label).font = font()
-    for col, letter in ((2, "B"), (3, "C"), (4, "D")):
+    for col, letter in ((2, "B"), (3, "C"), (4, "D"), (5, "E")):
         c = wi.cell(row=row, column=col, value=fn(letter))
         c.font = font()
         c.number_format = fmt
-    u = wi.cell(row=row, column=5, value=unit)
+    u = wi.cell(row=row, column=6, value=unit)
     u.font = font(GREY)
     u.alignment = Alignment(indent=1)
-    wi.cell(row=row, column=6, value="Calculated").font = font(GREY)
-    source = SRC.get(key, "")
-    sc = wi.cell(row=row, column=7, value=source or None)
-    sc.font = font(GREY)
+    wi.cell(row=row, column=7, value=basis("Calculated", SRC.get(key, ""))).font = font(GREY)
     REF[key] = row
     row += 1
 
 
 def table(key, title, rows_, header, source, fmt=F_INT):
     global row
-    source = SRC.get("table:" + key, "")
     shift = OVERRIDE.get(f"table:{key}_shift")
     if shift:
         rows_ = [(r[0], (999 if r[1] == 999 or r[1] + shift > 60 else r[1] + shift), r[2], r[3]) for r in rows_]
     wi.cell(row=row, column=1, value=title).font = font(bold=True)
-    s = wi.cell(row=row, column=7, value=source or None)
-    s.font = font(GREY)
+    wi.cell(row=row, column=7, value=basis(TABLE_TYPE.get(key, ""), SRC.get("table:" + key, ""))).font = font(GREY)
     row += 1
-    for i, h in enumerate(header, 1):
+    for i, h in enumerate([header[0], "Live", "Base", "Upside", "Conservative"], 1):
         c = wi.cell(row=row, column=i, value=h)
         c.font = font(bold=True)
         c.border = BOTTOMLINE
@@ -168,10 +197,11 @@ def table(key, title, rows_, header, source, fmt=F_INT):
     first = row
     for r in rows_:
         wi.cell(row=row, column=1, value=r[0]).font = font()
-        for col, val in zip((2, 3, 4), r[1:4]):
+        for col, val in zip((3, 4, 5), r[1:4]):
             c = wi.cell(row=row, column=col, value=(None if val == 999 else val))
             c.font = font(BLUE)
             c.number_format = fmt
+        live(row, fmt, blank_ok=(key != "sal"))
         row += 1
     REF[key] = (first, row - 1)
     row += 1
@@ -348,7 +378,7 @@ def build_month_sheet(ws, col, title):
         ws.column_dimensions[CL(YCOL[y])].width = 13
     ws["A1"] = title
     ws["A1"].font = font(bold=True, size=14)
-    ws["A2"] = "A$. 60 months, with annual figures at the right."
+    ws["A2"] = '=INDEX(Inputs!$C$4:$E$4,Inputs!' + SEL + ')&" case. A$. 60 months, with annual figures at the right."'
     ws["A2"].font = font(GREY, italic=True)
     ws.freeze_panes = "C5"
     R = {}
@@ -443,7 +473,7 @@ def build_month_sheet(ws, col, title):
     # The limit is the same every month, so analysts are never let go to make room for a later hire.
     row_def("n_an", "Deployment analysts (number)", "people", lambda m, p: (
         f"=IF({m}$3<16,0,MAX(0,MIN(ROUNDUP(({m}{R['livef']}+{m}{R['paid']})/({I('an_ratio',col)}+({I('an_ratio_end',col)}-{I('an_ratio',col)})*MAX(0,MIN(1,({m}$3-24)/36))),0),"
-        f"{I('team_cap',col)}-{I('n_found',col)}-COUNT({hst})-{I('ls_max',col)}-{I('eng_max',col)})))"), F_CNT, "stock")
+        f"{I('team_cap',col)}-{I('n_found',col)}-COUNTIF({hst},\"<={MONTHS}\")-{I('ls_max',col)}-{I('eng_max',col)})))"), F_CNT, "stock")
     row_def("n_ls", "Lender success managers (number)", "people", lambda m, p: f"=IF({m}$3<16,0,MIN({I('ls_max',col)},ROUNDUP({m}{R['lenders']}/{I('ls_ratio',col)},0)))", F_CNT, "stock")
     row_def("n_eng", "Engineers (number)", "people", lambda m, p: f"=IF({m}$3<16,0,MIN({I('eng_max',col)},{I('eng_base',col)}+ROUNDUP({m}{R['lenders']}/{I('eng_ratio',col)},0)))", F_CNT, "stock")
     row_def("c_found", "Directors' pay", "A$", lambda m, p: f"={I('n_found',col)}*IF({m}$4<=2,{I('sal_found',col)},{I('sal_found2',col)})/12*(1+{I('oncost',col)})*(1+{I('sal_raise',col)})^MAX(0,{m}$4-3)", F_MONEY)
@@ -508,17 +538,14 @@ def build_month_sheet(ws, col, title):
     return R
 
 
-SHEETS = {}
-for case, col, name in CASES:
-    ws_ = wb.create_sheet(name)
-    SHEETS[case] = (name, build_month_sheet(ws_, col, f"{name} case: monthly"))
+MODEL = ("Model", build_month_sheet(wb.create_sheet("Model"), "B", "Monthly model"))  # reads the Live column
 
 # ---------------------------------------------------------------- Market
 wm = wb.create_sheet("Market", 1)
 setw(wm, {"A": 74, "B": 16, "C": 14, "D": 46})
 wm["A1"] = "Market size: TAM, SAM and SOM"
 wm["A1"].font = font(bold=True, size=14)
-wm["A2"] = "Base-case inputs. A$."
+wm["A2"] = "TAM and SAM use the base-case inputs. SOM follows the scenario selected on the Inputs sheet. A$."
 wm["A2"].font = font(GREY, italic=True)
 for i, h in enumerate(["Line", "Value", "Unit", "Basis"], 1):
     c = wm.cell(row=4, column=i, value=h)
@@ -560,7 +587,7 @@ def mline(key, text, formula, unit, how, fmt, link=False, bold=False, out=False)
 
 
 def IB(key):
-    return f"Inputs!$B${REF[key]}"
+    return f"Inputs!$C${REF[key]}"  # the Base column
 
 
 def mref(key):
@@ -591,235 +618,226 @@ mline("q_dev", "Queensland work under construction with a construction loan", f"
 mline("q_oth", "Queensland work under construction without a construction loan", f"={mref('mu_live')}*{IB('q_mu')}*(1-{IB('mu_dev')})+{mref('ci_live')}*{IB('q_ci')}*(1-{IB('ci_dev')})", "A$bn", "", F_BN)
 mline("q_live", "Live jobs of $10M or more, Queensland", f"=({mref('q_dev')}+{mref('q_oth')})*1000/{IB('mkt_job')}", "jobs", "", F_CNT)
 mline("q_mkt", "First market: Queensland", f"=({mref('q_dev')}*1000/{IB('mkt_job')}*{mref('fee_fac')}+{mref('q_oth')}*1000/{IB('mkt_job')}*{mref('fee_b')})/1000000+{mref('q_dev')}*1000/{IB('mkt_job')}*{IB('distress')}*{IB('assess_fee')}/1000000", "A$M a year", "Same method as TAM", F_MONEY_M)
-for case, col, name in CASES:
-    nm, R = SHEETS[case]
-    mline(f"som_{case}", f"Obtainable market (SOM): annual revenue rate at month 60, {name}", f"={nm}!${mcol(MONTHS)}${R['arr']}/1000000", "A$M a year", "Month 60 revenue × 12" if case == "base" else "", F_MONEY_M, link=True, bold=(case == "base"), out=(case == "base"))
-    mline(f"som36_{case}", f"Annual revenue rate at month 36, {name}", f"={nm}!${mcol(36)}${R['arr']}/1000000", "A$M a year", "", F_MONEY_M, link=True)
-nm, R = SHEETS["base"]
-mline("som_sam", "SOM as a share of SAM (base, month 60)", f"={mref('som_base')}/{mref('sam')}", "%", "", F_PCT)
-mline("som_sh", "SOM as a share of TAM (base, month 60)", f"={mref('som_base')}/{mref('tam')}", "%", "", F_PCT)
-msec("E. Checks on SOM (base case, month 60)")
-mline("som_jobs", "Jobs using IRIS: loans plus paid builder jobs", f"=Base!${mcol(MONTHS)}${R['livef']}+Base!${mcol(MONTHS)}${R['paid']}", "jobs", "Month 60", F_CNT, link=True)
-mline("som_jobs_sh", "as a share of all live jobs of $10M or more", f"={mref('som_jobs')}/{mref('live_n')}", "%", "", F_PCT)
+nm, R = MODEL
+mline("som", "Obtainable market (SOM): annual revenue rate at month 60", f"={nm}!${mcol(MONTHS)}${R['arr']}/1000000", "A$M a year", "Month 60 revenue × 12", F_MONEY_M, link=True, bold=True, out=True)
+mline("som36", "Annual revenue rate at month 36", f"={nm}!${mcol(36)}${R['arr']}/1000000", "A$M a year", "", F_MONEY_M, link=True)
+mline("som_sam", "SOM as a share of SAM", f"={mref('som')}/{mref('sam')}", "", "", F_PCT)
+mline("som_sh", "SOM as a share of TAM", f"={mref('som')}/{mref('tam')}", "", "", F_PCT)
+msec("E. Checks on SOM (month 60)")
+mline("som_jobs", "Jobs using IRIS: loans plus paid builder jobs", f"={nm}!${mcol(MONTHS)}${R['livef']}+{nm}!${mcol(MONTHS)}${R['paid']}", "jobs", "", F_CNT, link=True)
+mline("som_jobs_sh", "as a share of all live jobs of $10M or more", f"={mref('som_jobs')}/{mref('live_n')}", "", "", F_PCT)
 mline("fac_val", "Value of all construction loans, Australia", f"={mref('dev_live')}*{IB('fac_ratio')}", "A$bn", "Funded work × loan-to-contract multiple", F_BN)
-mline("som_fac", "Value of loans using IRIS", f"=Base!${mcol(MONTHS)}${R['livef']}*{IB('fac_avg')}/1000", "A$bn", "Loans at month 60 × average size", F_BN, link=True)
-mline("som_fac_sh", "as a share of all construction loans", f"={mref('som_fac')}/{mref('fac_val')}", "%", "", F_PCT)
+mline("som_fac", "Value of loans using IRIS", f"={nm}!${mcol(MONTHS)}${R['livef']}*Inputs!$B${REF['fac_avg']}/1000", "A$bn", "Loans × average size", F_BN, link=True)
+mline("som_fac_sh", "as a share of all construction loans", f"={mref('som_fac')}/{mref('fac_val')}", "", "", F_PCT)
 
 # ---------------------------------------------------------------- Summary
-ws = wb.create_sheet("Summary", 1)
-setw(ws, {"A": 74})
-for i in range(2, 2 + 3 * (YEARS + 1)):
-    ws.column_dimensions[CL(i)].width = 12
-ws["A1"] = "IRIS: five-year summary"
+# One page for the selected scenario, laid out as slide 11's table: P&L, cash, year-end counts, then Year 5 by case.
+nm, R = MODEL
+F_K = '#,##0,;(#,##0,);"-"'  # shown in A$000
+F_PCT0 = '#,##0%;(#,##0%);"-"'
+SCEN_NAME = f"INDEX(Inputs!$C$4:$E$4,Inputs!{SEL})"
+YEAR_HEADS = [f"Year {yy}" for yy in range(1, YEARS + 1)]
+SC = json.load(open(SCEN_FILE)) if os.path.exists(SCEN_FILE) and not os.environ.get("IRIS_NO_SENS") and not OVERRIDE else None
+
+ws = wb.create_sheet("Summary", 0)
+setw(ws, {"A": 40, "B": 13, "C": 13, "D": 13, "E": 13, "F": 13})
+ws["A1"] = "IRIS five-year model"
 ws["A1"].font = font(bold=True, size=14)
-ws["A2"] = "A$ unless stated. Year 1 starts in the month the pre-seed round closes."
-ws["A2"].font = font(GREY, italic=True)
-colstart = {}
-cc = 2
-for case, col, name in CASES:
-    colstart[case] = cc
-    c = ws.cell(row=4, column=cc, value=name)
-    c.font = font(bold=True)
-    for yy in range(1, YEARS + 1):
-        h = ws.cell(row=5, column=cc + yy - 1, value=f"Year {yy}")
-        h.font = font(bold=True)
-        h.border = BOTTOMLINE
-        h.alignment = Alignment(horizontal="right")
-    cc += YEARS + 1
-sr = 6
+ws["A2"] = f'={SCEN_NAME}&" case. A$000 unless stated. Year 1 starts in the month the pre-seed round closes."'
+sr = 3
 S = {}
 
 
-def ssec(title):
+def shead(title, cols=YEAR_HEADS):
     global sr
     sr += 1
-    c = ws.cell(row=sr, column=1, value=title)
-    c.font = font(bold=True)
-    for col in range(1, cc):
-        ws.cell(row=sr, column=col).fill = FILL_SEC
+    ws.cell(row=sr, column=1, value=title).font = font(bold=True)
+    for i, name in enumerate(cols):
+        h = ws.cell(row=sr, column=2 + i, value=name)
+        h.font = font(bold=True)
+        h.alignment = Alignment(horizontal="right")
+    for col in range(1, 7):
+        ws.cell(row=sr, column=col).border = BOTTOMLINE
     sr += 1
 
 
-def sline(key, text, src_key, fmt, bold=False, topline=False, combine=None):
+def sline(key, text, fn, fmt, bold=False, topline=False, n=YEARS):
+    """One line: fn(i) gives the formula or value for column i (0 is the first); None leaves the cell empty."""
     global sr
     ws.cell(row=sr, column=1, value=text).font = font(bold=bold)
-    for case, col, name in CASES:
-        nm, R = SHEETS[case]
-        for yy in range(1, YEARS + 1):
-            ycol = CL(YCOL[yy])
-            f = ("=" + "+".join(f"{nm}!${ycol}${R[k]}" for k in combine)) if combine else f"={nm}!${ycol}${R[src_key]}"
-            c = ws.cell(row=sr, column=colstart[case] + yy - 1, value=f)
-            c.number_format = fmt
-            c.font = font(GREEN, bold=bold)
-            if topline:
-                c.border = TOPLINE
+    for i in range(n):
+        v = fn(i)
+        if v is None:
+            continue
+        c = ws.cell(row=sr, column=2 + i, value=v)
+        c.number_format = fmt
+        c.font = font(bold=bold)
+        if topline:
+            c.border = TOPLINE
     S[key] = sr
     sr += 1
 
 
-ssec("Revenue")
-sline("rev_f", "IRIS for Lenders (paid by developers)", "rev_f", F_MONEY)
-sline("rev_b", "IRIS for Builders", "rev_b", F_MONEY)
-sline("rev_a", "Distressed-project assessments", "rev_a", F_MONEY)
-sline("rev", "Total revenue", "rev", F_MONEY, bold=True, topline=True)
-ssec("Costs")
-sline("c_people", "Salaries, with super", None, F_MONEY, combine=["c_found", "c_hire", "c_an", "c_ls", "c_eng"])
-sline("c_plat", "Platform build, cloud and security", None, F_MONEY, combine=["c_build", "c_cloud", "c_sec"])
-sline("c_go", "Sales, commissions, connecting loans, legal, insurance, office", None, F_MONEY, combine=["c_sm", "c_comm", "c_onb", "c_lg", "c_ins", "c_off"])
-sline("c_cont", "Contingency", "c_cont", F_MONEY)
-sline("cost", "Total costs", "cost", F_MONEY, bold=True, topline=True)
-ssec("Profit and cash")
-sline("op", "Operating profit (EBITDA)", "op", F_MONEY, bold=True)
-sline("cash1", "Cash at year end, with the seed", "cash1", F_MONEY)
-sline("cash2", "Cash at year end, with the seed and Series A", "cash2", F_MONEY)
-ssec("Counts at year end")
-sline("lenders", "Lenders requiring IRIS", "lenders", F_CNT)
-sline("livef", "Loans using IRIS", "livef", F_CNT)
-sline("builders", "Paying builders", "builders", F_CNT)
-sline("paid", "Paid builder jobs", "paid", F_CNT)
-sline("ass", "Assessments in the year", None, F_CNT1, combine=["ass_on", "ass_off"])
-sline("head", "Team", "head", F_CNT)
-sline("arr", "Annual revenue rate at year end (that month × 12)", "arr", F_MONEY, bold=True)
+def my(*keys):  # the yearly figure on the Model sheet (several keys are added)
+    return lambda i: "=" + "+".join(f"{nm}!${CL(YCOL[i + 1])}${R[k]}" for k in keys)
 
-sr += 1
-ssec("Unit economics and checks (base case)")
-ue_row = sr - 1
-nm, R = SHEETS["base"]
-nmc, Rc = SHEETS["cons"]
-Y5 = CL(YCOL[5])
-FEE = f"MAX(Inputs!$B${REF['fac_avg']}*1000000*Inputs!$B${REF['bps']}/10000,Inputs!$B${REF['fee_floor']}*12)"
+
+def sc(key, i):
+    return f"${CL(2 + i)}${S[key]}"
+
+
+shead("Profit and loss")
+sline("rev_f", "IRIS for Lenders", my("rev_f"), F_K)
+sline("rev_b", "IRIS for Builders", my("rev_b"), F_K)
+sline("rev_a", "Assessments", my("rev_a"), F_K)
+sline("rev", "Revenue", my("rev"), F_K, bold=True, topline=True)
+sline("growth", "Growth", lambda i: None if i == 0 else f'=IF({sc("rev", i - 1)}=0,"",{sc("rev", i)}/{sc("rev", i - 1)}-1)', F_PCT0)
+sline("c_people", "People", my("c_found", "c_hire", "c_an", "c_ls", "c_eng"), F_K)
+sline("c_plat", "Platform, cloud and security", my("c_build", "c_cloud", "c_sec"), F_K)
+sline("c_go", "Sales, legal, insurance and office", my("c_sm", "c_comm", "c_onb", "c_lg", "c_ins", "c_off"), F_K)
+sline("c_cont", "Contingency", my("c_cont"), F_K)
+sline("cost", "Total costs", my("cost"), F_K, bold=True, topline=True)
+sline("op", "EBITDA", my("op"), F_K, bold=True)
+sline("margin", "EBITDA margin", lambda i: f'=IF({sc("rev", i)}=0,"",{sc("op", i)}/{sc("rev", i)})', F_PCT0)
+
+shead("Cash")
+S["close"] = sr + 3
+sline("open", "Opening cash", lambda i: 0 if i == 0 else f"={sc('close', i - 1)}", F_K)
+sline("cf_op", "EBITDA", lambda i: f"={sc('op', i)}", F_K)
+sline("raised", "Capital raised", my("in_safe", "in_seed"), F_K)
+sline("close", "Closing cash", my("cash1"), F_K, bold=True, topline=True)
+
+shead("Year end")
+sline("arr", "ARR", my("arr"), F_K)
+sline("lenders", "Lenders", my("lenders"), F_CNT)
+sline("livef", "Loans on IRIS", my("livef"), F_CNT)
+sline("builders", "Paying builders", my("builders"), F_CNT)
+sline("paid", "Paid builder jobs", my("paid"), F_CNT)
+sline("head", "Headcount", my("head"), F_CNT)
+
+CASE_KEYS = [c for c, _, _ in CASES]
+if SC:
+    shead("Year 5 by case (saved at build)", [name for _, _, name in CASES])
+    for text, key, fmt in (("Revenue", "rev", F_K), ("EBITDA", "ebitda", F_K), ("Closing cash", "cash", F_K), ("Lenders", "lenders", F_CNT), ("Loans on IRIS", "loans", F_CNT)):
+        sline("y5_" + key, text, lambda i, key=key: SC[CASE_KEYS[i]][key][YEARS - 1], fmt, bold=(key in ("rev", "ebitda")), n=3)
+
+# ---------------------------------------------------------------- Unit economics
+wu = wb.create_sheet("Unit economics")
+setw(wu, {"A": 56, "B": 16})
+wu["A1"] = "Unit economics"
+wu["A1"].font = font(bold=True, size=14)
+wu["A2"] = f'={SCEN_NAME}&" case. A$."'
+M60 = f"{nm}!${mcol(60)}$"
+Y5 = f"{nm}!${CL(YCOL[5])}$"
+IN = lambda k: f"Inputs!$B${REF[k]}"  # the Live column
+FEE = f"MAX({IN('fac_avg')}*1000000*{IN('bps')}/10000,{IN('fee_floor')}*12)"
 UE = [
-    ("fpl", "Fees a year from one lender's loans at month 60", f"=IF({nm}!${mcol(60)}${R['lenders']}=0,0,{nm}!${mcol(60)}${R['rev_f']}*12/{nm}!${mcol(60)}${R['lenders']})", F_MONEY),
-    ("fpl_n", "Loans per lender at month 60", f"=IF({nm}!${mcol(60)}${R['lenders']}=0,0,{nm}!${mcol(60)}${R['livef']}/{nm}!${mcol(60)}${R['lenders']})", F_CNT1),
-    ("fee_af", "Fee a year on one loan", f"={nm}!${mcol(60)}${R['fee_f']}*12", F_MONEY),
-    ("fee_ab", "Revenue a year from one paid builder job", f"=Inputs!$B${REF['price_b']}*12", F_MONEY),
-    ("per_bp", "Year 5 lender revenue per basis point of fee", f"={nm}!${Y5}${R['rev_f']}/Inputs!$B${REF['bps']}", F_MONEY),
-    ("rpe", "Revenue per team member, Year 5", f"=IF({nm}!${Y5}${R['head']}=0,0,{nm}!${Y5}${R['rev']}/{nm}!${Y5}${R['head']})", F_MONEY),
-    ("maxteam", "Largest team in any month (capped at 20)", f"=MAX({nm}!${mcol(1)}${R['head']}:${mcol(MONTHS)}${R['head']})", F_CNT),
-    ("jpa", "Jobs and loans per deployment analyst at month 60", f"=IF({nm}!${mcol(60)}${R['n_an']}=0,0,({nm}!${mcol(60)}${R['livef']}+{nm}!${mcol(60)}${R['paid']})/{nm}!${mcol(60)}${R['n_an']})", F_CNT1),
-    ("low_b", "Lowest cash balance with the seed (base)", f"=MIN({nm}!${mcol(1)}${R['cash1']}:${mcol(MONTHS)}${R['cash1']})", F_MONEY),
-    ("neg_b", "First month cash with the seed falls below zero (base)", f"=MIN({nm}!${mcol(1)}${R['neg1']}:${mcol(MONTHS)}${R['neg1']})", F_NONE),
-    ("low_c", "Lowest cash balance with the seed (conservative)", f"=MIN({nmc}!${mcol(1)}${Rc['cash1']}:${mcol(MONTHS)}${Rc['cash1']})", F_MONEY),
-    ("neg_c", "First month cash with the seed falls below zero (conservative)", f"=MIN({nmc}!${mcol(1)}${Rc['neg1']}:${mcol(MONTHS)}${Rc['neg1']})", F_NONE),
-    ("runway0", "Months the $750K round covers with no revenue", f"=MATCH(Inputs!$B${REF['safe']},{nm}!${mcol(1)}${R['cumcost']}:${mcol(MONTHS)}${R['cumcost']},1)", F_INT),
-    ("rev5", "Year 5 revenue", f"={nm}!${Y5}${R['rev']}", F_MONEY),
-    ("arr49", "Annual revenue rate at month 49", f"={nm}!${mcol(49)}${R['arr']}", F_MONEY),
-    ("arr60", "Annual revenue rate at month 60 (SOM)", f"={nm}!${mcol(60)}${R['arr']}", F_MONEY),
-    ("u_fee", "One loan, one year: fee", f"={FEE}", F_MONEY),
-    ("u_an", "less deployment analyst time (month 60 workload)", "=-Inputs!$B$" + str(REF['an_sal']) + "*(1+Inputs!$B$" + str(REF['oncost']) + ")*(1+Inputs!$B$" + str(REF['sal_raise']) + ")^3/IF(B{jpa}=0,1,B{jpa})", F_MONEY),
-    ("u_cl", "less cloud and AI model use", f"=-Inputs!$B${REF['cloud_var']}*12", F_MONEY),
-    ("u_acq", "less commission and connection cost, spread over the term", f"=-(Inputs!$B${REF['comm']}*{FEE}+Inputs!$B${REF['onb_cost']})/(Inputs!$B${REF['fac_term']}/12)", F_MONEY),
-    ("u_con", "Contribution per loan, a year", "=SUM(B{u_fee}:B{u_acq})", F_MONEY),
-    ("u_pct", "Contribution margin", "=IF(B{u_fee}=0,0,B{u_con}/B{u_fee})", F_PCT),
-    ("c_job", "Year 5 costs that grow with jobs (analysts, cloud, sales costs)", f"={nm}!${Y5}${R['c_an']}+{nm}!${Y5}${R['c_comm']}+{nm}!${Y5}${R['c_onb']}+{nm}!${Y5}${R['c_cloud']}-Inputs!$B${REF['cloud_fix5']}", F_MONEY),
-    ("c_len", "Year 5 costs that grow with lenders (lender success, engineers)", f"={nm}!${Y5}${R['c_ls']}+{nm}!${Y5}${R['c_eng']}", F_MONEY),
-    ("c_fix", "Year 5 fixed costs (directors, other staff, overheads, contingency)", f"={nm}!${Y5}${R['cost']}-B{{c_job}}-B{{c_len}}", F_MONEY),
-    ("m5", "Year 5 EBITDA margin", f"=IF({nm}!${Y5}${R['rev']}=0,0,{nm}!${Y5}${R['op']}/{nm}!${Y5}${R['rev']})", F_PCT),
+    ("Per loan, a year", None),
+    ("u_fee", "Fee per loan", f"={FEE}", F_MONEY),
+    ("u_an", "less deployment analyst time", "=-" + IN('an_sal') + "*(1+" + IN('oncost') + ")*(1+" + IN('sal_raise') + ")^3/IF({jpa}=0,1,{jpa})", F_MONEY),
+    ("u_cl", "less cloud and AI model use", f"=-{IN('cloud_var')}*12", F_MONEY),
+    ("u_acq", "less commission and connection cost, spread over the term", f"=-({IN('comm')}*{FEE}+{IN('onb_cost')})/({IN('fac_term')}/12)", F_MONEY),
+    ("u_con", "Contribution per loan", "=SUM({u_fee}:{u_acq})", F_MONEY),
+    ("u_pct", "Contribution margin", "=IF({u_fee}=0,0,{u_con}/{u_fee})", F_PCT),
+    ("Per lender, month 60", None),
+    ("fpl", "Fees a year per lender", f"=IF({M60}{R['lenders']}=0,0,{M60}{R['rev_f']}*12/{M60}{R['lenders']})", F_MONEY),
+    ("fpl_n", "Loans per lender", f"=IF({M60}{R['lenders']}=0,0,{M60}{R['livef']}/{M60}{R['lenders']})", F_CNT1),
+    ("Team", None),
+    ("jpa", "Jobs and loans per deployment analyst, month 60", f"=IF({M60}{R['n_an']}=0,0,({M60}{R['livef']}+{M60}{R['paid']})/{M60}{R['n_an']})", F_CNT1),
+    ("rpe", "Revenue per head, Year 5", f"=IF({Y5}{R['head']}=0,0,{Y5}{R['rev']}/{Y5}{R['head']})", F_MONEY),
+    ("maxteam", "Largest team in any month", f"=MAX({nm}!${mcol(1)}${R['head']}:${mcol(MONTHS)}${R['head']})", F_CNT),
+    ("Year 5 cost structure", None),
+    ("c_job", "Costs that scale with jobs", f"={Y5}{R['c_an']}+{Y5}{R['c_comm']}+{Y5}{R['c_onb']}+{Y5}{R['c_cloud']}-{IN('cloud_fix5')}", F_MONEY),
+    ("c_len", "Costs that scale with lenders", f"={Y5}{R['c_ls']}+{Y5}{R['c_eng']}", F_MONEY),
+    ("c_fix", "Fixed costs", "=" + f"{Y5}{R['cost']}" + "-{c_job}-{c_len}", F_MONEY),
+    ("m5", "Year 5 EBITDA margin", f"=IF({Y5}{R['rev']}=0,0,{Y5}{R['op']}/{Y5}{R['rev']})", F_PCT),
+    ("Run rate and cash", None),
+    ("arr49", "ARR at month 49", f"={nm}!${mcol(49)}${R['arr']}", F_MONEY),
+    ("arr60", "ARR at month 60", f"={nm}!${mcol(60)}${R['arr']}", F_MONEY),
+    ("low", "Lowest cash balance, with the seed", f"=MIN({nm}!${mcol(1)}${R['cash1']}:${mcol(MONTHS)}${R['cash1']})", F_MONEY),
+    ("neg", "First month cash is below zero", f"=MIN({nm}!${mcol(1)}${R['neg1']}:${mcol(MONTHS)}${R['neg1']})", F_NONE),
+    ("runway0", "Months the pre-seed covers with no revenue", f"=MATCH({IN('safe')},{nm}!${mcol(1)}${R['cumcost']}:${mcol(MONTHS)}${R['cumcost']},1)", F_INT),
 ]
-UER = {k: sr + i for i, (k, *_ ) in enumerate(UE)}
-for k, text, fn, fmt in UE:
-    ws.cell(row=UER[k], column=1, value=text).font = font()
-    c = ws.cell(row=UER[k], column=2, value=fn.format(**UER) if "{" in fn else fn)
+ur = 3
+UER = {}
+for item in UE:  # first pass: the row of each line
+    if item[1] is None:
+        ur += 2
+    else:
+        UER[item[0]] = ur
+        ur += 1
+ur = 3
+for item in UE:
+    if item[1] is None:
+        ur += 1
+        for col in (1, 2):
+            wu.cell(row=ur, column=col).border = BOTTOMLINE
+        wu.cell(row=ur, column=1, value=item[0]).font = font(bold=True)
+        ur += 1
+        continue
+    key, text, fn, fmt = item
+    bold = key in ("u_con",)
+    wu.cell(row=ur, column=1, value=text).font = font(bold=bold)
+    for k2, r2 in UER.items():
+        fn = fn.replace("{" + k2 + "}", f"$B${r2}")
+    c = wu.cell(row=ur, column=2, value=fn)
     c.number_format = fmt
-    c.font = font(GREEN)
-sr += len(UE)
-sr += 1
-ssec("Market")
-mk_row = sr - 1
-for text, key, fmt in (("Total market (TAM), Australia, A$M a year", "tam", F_MONEY_M), ("Serviceable market (SAM): jobs with a loan, A$M a year", "sam", F_MONEY_M),
-                       ("Obtainable market (SOM): month 60 revenue × 12, base, A$M", "som_base", F_MONEY_M), ("SOM as a share of SAM", "som_sam", F_PCT),
-                       ("SOM as a share of TAM", "som_sh", F_PCT), ("First market: Queensland, A$M a year", "q_mkt", F_MONEY_M),
-                       ("Annual revenue rate at month 36, base, A$M", "som36_base", F_MONEY_M), ("Live jobs of $10M or more, Australia", "live_n", F_CNT), ("Live jobs of $10M or more, Queensland", "q_live", F_CNT),
-                       ("Value of loans using IRIS at month 60, base, A$bn", "som_fac", F_BN), ("as a share of all construction loans", "som_fac_sh", F_PCT)):
-    ws.cell(row=sr, column=1, value=text).font = font()
-    c = ws.cell(row=sr, column=2, value=f"=Market!$B${M[key]}")
-    c.number_format = fmt
-    c.font = font(GREEN)
-    sr += 1
-
-# The round, set to the right of the two base-case blocks above and on the same bands: the use of funds beside the
-# model's Year 1 costs, then the bridge from the round to cash at the end of Year 1.
-nm, R = SHEETS["base"]
-Y1 = CL(YCOL[1])
-LAB, V1, V2 = 8, 12, 13  # labels in column H, values in columns L and M
-ws.cell(row=ue_row, column=LAB, value="Use of funds and Year 1 costs (base case)").font = font(bold=True)
-rr = ue_row + 1
-for col, h in ((V1, "Use of funds"), (V2, "Year 1 costs")):
-    c = ws.cell(row=rr, column=col, value=h)
-    c.font = font(bold=True)
-    c.border = BOTTOMLINE
-    c.alignment = Alignment(horizontal="right")
-rr += 1
-uof_first = rr
-for text, ukey, keys in (
-    ("Enterprise product build", "uof_build", ("c_build",)),
-    ("Founder salaries, full-time, with super", "uof_found", ("c_found", "c_hire", "c_an", "c_ls", "c_eng")),
-    ("Security audit, cloud and models", "uof_sec", ("c_sec", "c_cloud")),
-    ("Sales, marketing and customer success", "uof_sales", ("c_sm", "c_comm", "c_onb")),
-    ("Legal, accounting and IP", "uof_legal", ("c_lg",)),
-    ("Contingency and insurance", "uof_cont", ("c_cont", "c_ins", "c_off")),
-    ("Runway reserve to the seed", "uof_res", None),
-):
-    ws.cell(row=rr, column=LAB, value=text).font = font()
-    c = ws.cell(row=rr, column=V1, value=f"=Inputs!$B${REF[ukey]}")
-    c.number_format = F_MONEY
-    c.font = font(GREEN)
-    if keys:
-        c = ws.cell(row=rr, column=V2, value="=" + "+".join(f"{nm}!${Y1}${R[k]}" for k in keys))
-        c.number_format = F_MONEY
-        c.font = font(GREEN)
-    rr += 1
-uof_total = rr
-ws.cell(row=rr, column=LAB, value="Total").font = font(bold=True)
-for col in (V1, V2):
-    c = ws.cell(row=rr, column=col, value=f"=SUM({CL(col)}{uof_first}:{CL(col)}{rr - 1})")
-    c.number_format = F_MONEY
-    c.font = font(bold=True)
-    c.border = TOPLINE
-assert rr < mk_row, "the use-of-funds block must end above the Market band"
-
-ws.cell(row=mk_row, column=LAB, value="Round to Year 1 closing cash (base case)").font = font(bold=True)
-rr = mk_row + 1
-bridge_first = rr
-for text, fn, link in (
-    ("Pre-seed round (SAFE)", f"=Inputs!$B${REF['safe']}", True),
-    ("Revenue in Year 1", f"={nm}!${Y1}${R['rev']}", True),
-    ("Costs in Year 1", f"=-${CL(V2)}${uof_total}", False),
-):
-    ws.cell(row=rr, column=LAB, value=text).font = font()
-    c = ws.cell(row=rr, column=V1, value=fn)
-    c.number_format = F_MONEY
-    c.font = font(GREEN if link else BLACK)
-    rr += 1
-ws.cell(row=rr, column=LAB, value="Cash at the end of Year 1, before the seed").font = font(bold=True)
-c = ws.cell(row=rr, column=V1, value=f"=SUM({CL(V1)}{bridge_first}:{CL(V1)}{rr - 1})")
-c.number_format = F_MONEY
-c.font = font(bold=True)
-c.border = TOPLINE
-rr += 1
-assert rr <= sr, "the round block must end within the rows of the Market block"
+    c.font = font(bold=bold)
+    if key == "u_con":
+        c.border = TOPLINE
+    ur += 1
 
 # ---------------------------------------------------------------- Sensitivities
-if os.path.exists(SENS_FILE) and not os.environ.get("IRIS_NO_SENS") and not OVERRIDE:
+# Saved values: the three cases by year (scenarios.json), then one input at a time and the downside cases on the
+# base case (sensitivities.json). Money is stored in dollars and shown in A$000.
+if SC and os.path.exists(SENS_FILE):
     SD = json.load(open(SENS_FILE))
     wsn = wb.create_sheet("Sensitivities")
-    setw(wsn, {"A": 58, "B": 56, "C": 16, "D": 16, "E": 22, "F": 16, "G": 20})
-    wsn.cell(row=1, column=1, value="Sensitivities (base case)").font = font(bold=True, size=14)
-    wsn.cell(row=2, column=1, value="Each row is a separate run of the model with one change. Values saved at build.").font = font()
-    hdr = ["Input", "Changed to", "Year 5 revenue", "Change from base", "Year 5 EBITDA", "Change from base", "Lowest cash, with seed", "Cash below zero in"]
-    wsn.column_dimensions["H"].width = 20
-    wsn.column_dimensions["G"].width = 22
-    b = SD["base"]
+    setw(wsn, {"A": 50, "B": 54, "C": 15, "D": 16, "E": 15, "F": 16, "G": 21, "H": 19})
+    wsn.cell(row=1, column=1, value="Scenarios and sensitivities").font = font(bold=True, size=14)
+    wsn.cell(row=2, column=1, value="Saved when the workbook was built. A$000 unless stated.").font = font()
     rr = 4
+
+    def heads(names):
+        global rr
+        for k, h in enumerate(names, 1):
+            c = wsn.cell(row=rr, column=k, value=h)
+            c.font = font(bold=True)
+            c.border = BOTTOMLINE
+            if k > 2:
+                c.alignment = Alignment(horizontal="right")
+        rr += 1
+
+    heads(["Cases by year", "Case"] + YEAR_HEADS)
+    for text, key, fmt in (("Revenue", "rev", F_K), ("EBITDA", "ebitda", F_K), ("Closing cash", "cash", F_K), ("ARR", "arr", F_K), ("Lenders", "lenders", F_CNT), ("Loans on IRIS", "loans", F_CNT)):
+        for j, (case, _, name) in enumerate(CASES):
+            wsn.cell(row=rr, column=1, value=text if j == 0 else None).font = font()
+            wsn.cell(row=rr, column=2, value=name).font = font()
+            for yy in range(YEARS):
+                v = SC[case][key][yy]
+                c = wsn.cell(row=rr, column=3 + yy, value=(round(v) if fmt == F_K else v))
+                c.number_format = fmt
+                c.font = font()
+            rr += 1
+    rr += 1
+    heads(["Cash by case", "Case", "Lowest cash", "Below zero in"])
+    for j, (case, _, name) in enumerate(CASES):
+        wsn.cell(row=rr, column=1, value="With the seed" if j == 0 else None).font = font()
+        wsn.cell(row=rr, column=2, value=name).font = font()
+        c = wsn.cell(row=rr, column=3, value=round(SC[case]["low_cash"]))
+        c.number_format = F_K
+        c.font = font()
+        neg = SC[case].get("neg_month", 99)
+        c = wsn.cell(row=rr, column=4, value=("None" if neg is None or neg >= 99 else f"Month {int(neg)}"))
+        c.font = font()
+        c.alignment = Alignment(horizontal="right")
+        rr += 1
+    rr += 1
+    b = SD["base"]
 
     def block(title, vals):
         global rr
-        wsn.cell(row=rr, column=1, value=title).font = font(bold=True)
-        rr += 1
-        for k, h in enumerate(hdr, 1):
-            c = wsn.cell(row=rr, column=k, value=h); c.font = font(bold=True); c.border = BOTTOMLINE
-            if k > 2: c.alignment = Alignment(horizontal="right")
-        rr += 1
+        heads([title, "Changed to", "Year 5 revenue", "Change from base", "Year 5 EBITDA", "Change from base", "Lowest cash, with seed", "Cash below zero in"])
         last = None
         for grp, chg, v, is_base in vals:
             wsn.cell(row=rr, column=1, value=grp if grp != last else None).font = font(bold=is_base)
@@ -828,135 +846,18 @@ if os.path.exists(SENS_FILE) and not os.environ.get("IRIS_NO_SENS") and not OVER
             for col, key, rel in ((3, "rev5", False), (4, "rev5", True), (5, "ebitda5", False), (6, "ebitda5", True), (7, "low_cash", False)):
                 val = (v[key] - b[key]) if rel else v[key]
                 c = wsn.cell(row=rr, column=col, value=(None if rel and is_base else round(val)))
-                c.number_format = F_MONEY; c.font = font()
+                c.number_format = F_K
+                c.font = font()
             neg = v.get("neg_month", 99)
             c = wsn.cell(row=rr, column=8, value=("None" if neg is None or neg >= 99 else f"Month {int(neg)}"))
-            c.font = font(); c.alignment = Alignment(horizontal="right")
+            c.font = font()
+            c.alignment = Alignment(horizontal="right")
             rr += 1
         rr += 1
 
     base_row = [("Base case", "", b, True)]
-    block("One input changed at a time", base_row + [(v["group"], v["change"], v, False) for v in SD["variants"] if v.get("kind", "one") == "one"])
-    block("Downside cases", base_row + [(v["group"], v["change"], v, False) for v in SD["variants"] if v.get("kind") == "down"])
-
-V = VAL  # base-case value of each input
-
-# ---------------------------------------------------------------- Overview
-# The base case on a single sheet, year by year. Every figure links to the monthly sheets, the Summary or the Inputs.
-wo = wb.create_sheet("Overview")
-setw(wo, {"A": 46, "B": 14, "C": 14, "D": 14, "E": 14, "F": 14})
-nm, R = SHEETS["base"]
-orow = 1
-F_AVG = '[<1]0.000;[<10]0.00;#,##0.0'
-YEAR_HEADS = [f"Year {yy}" for yy in range(1, YEARS + 1)]
-
-
-def otext(text, bold=False, size=11, italic=False):
-    global orow
-    c = wo.cell(row=orow, column=1, value=text)
-    c.font = font(bold=bold, italic=italic, size=size)
-    orow += 1
-
-
-def ohead(title, cols):
-    """A section heading with its column headings, ruled underneath."""
-    global orow
-    orow += 1
-    c = wo.cell(row=orow, column=1, value=title)
-    c.font = font(bold=True)
-    for i, name in enumerate(cols):
-        h = wo.cell(row=orow, column=2 + i, value=name)
-        h.font = font(bold=True)
-        h.alignment = Alignment(horizontal="right")
-    for col in range(1, 7):
-        wo.cell(row=orow, column=col).border = BOTTOMLINE
-    orow += 1
-
-
-def oline(text, fn, fmt, bold=False, topline=False, n=YEARS):
-    """A line with one figure in each column: fn(i) gives the formula for column i (0 is the first)."""
-    global orow
-    c = wo.cell(row=orow, column=1, value=text)
-    c.font = font(bold=bold)
-    for i in range(n):
-        v = wo.cell(row=orow, column=2 + i, value=fn(i))
-        v.number_format = fmt
-        v.font = font(bold=bold)
-        if topline:
-            v.border = TOPLINE
-    orow += 1
-
-
-def o_base(key):  # the yearly figure on the Base sheet
-    return lambda i: f"={nm}!${CL(YCOL[i + 1])}${R[key]}"
-
-
-def o_avg(key):  # the average of the twelve months of the year on the Base sheet
-    return lambda i: f"=AVERAGE({nm}!${mcol(12 * i + 1)}${R[key]}:${mcol(12 * i + 12)}${R[key]})"
-
-
-def o_summ(key):  # the base-case yearly figure on the Summary
-    return lambda i: f"=Summary!${CL(colstart['base'] + i)}${S[key]}"
-
-
-def o_case_y5(key):  # the Year 5 figure on the Summary for each case
-    return lambda i: f"=Summary!${CL(colstart[CASES[i][0]] + YEARS - 1)}${S[key]}"
-
-
-def o_case_inp(key, div=""):  # an input for each case
-    return lambda i: f"=Inputs!${CASES[i][1]}${REF[key]}{div}"
-
-
-otext("IRIS five-year model: overview", bold=True, size=14)
-otext("Base case. A$. Year 1 starts in the month the pre-seed round closes.")
-
-ohead("Revenue", YEAR_HEADS)
-otext("IRIS for Lenders", bold=True)
-oline("Lenders, year end", o_base("lenders"), F_CNT)
-oline("Loans using IRIS, year end", o_base("livef"), F_CNT)
-oline("Loans using IRIS, average", o_avg("livef"), F_AVG)
-oline("Fee per loan, a year", lambda i: f"=Summary!$B${UER['fee_af']}", F_MONEY)
-oline("Revenue", o_base("rev_f"), F_MONEY, bold=True)
-orow += 1
-otext("IRIS for Builders", bold=True)
-oline("Paying builders, year end", o_base("builders"), F_CNT)
-oline("Paid jobs, year end", o_base("paid"), F_CNT)
-oline("Paid jobs, average", o_avg("paid"), F_AVG)
-oline("Subscription per job, a year", lambda i: f"=Summary!$B${UER['fee_ab']}", F_MONEY)
-oline("Revenue", o_base("rev_b"), F_MONEY, bold=True)
-orow += 1
-otext("Assessments", bold=True)
-oline("Assessments in the year", o_summ("ass"), F_CNT1)
-oline("Fee per assessment", lambda i: f"=Inputs!$B${REF['assess_fee']}", F_MONEY)
-oline("Revenue", o_base("rev_a"), F_MONEY, bold=True)
-orow += 1
-oline("Total revenue", o_base("rev"), F_MONEY, bold=True, topline=True)
-
-ohead("Costs", YEAR_HEADS)
-oline("Team, year end", o_base("head"), F_CNT)
-oline("Salaries, with super", o_summ("c_people"), F_MONEY)
-oline("Other costs",
-      lambda i: "=" + "+".join(f"Summary!${CL(colstart['base'] + i)}${S[k]}" for k in ("c_plat", "c_go", "c_cont")), F_MONEY)
-oline("Total costs", o_summ("cost"), F_MONEY, bold=True, topline=True)
-
-ohead("Profit and cash", YEAR_HEADS)
-oline("EBITDA", o_base("op"), F_MONEY, bold=True)
-oline("Capital raised (pre-seed and seed)",
-      lambda i: f"={nm}!${CL(YCOL[i + 1])}${R['in_safe']}+{nm}!${CL(YCOL[i + 1])}${R['in_seed']}", F_MONEY)
-oline("Cash, year end", o_base("cash1"), F_MONEY, bold=True)
-
-ohead("Drivers by case", [name for _, _, name in CASES])
-oline("Lenders, end of Year 5", o_case_y5("lenders"), F_CNT, n=3)
-oline("New loans per lender, a month", o_case_inp("per_lender"), "0.0", n=3)
-oline("Existing loans re-signed per lender", o_case_inp("book_fac"), F_CNT, n=3)
-oline("Average loan size, A$M", o_case_inp("fac_avg"), F_CNT, n=3)
-oline("Fee, % of loan a year", o_case_inp("bps", "/10000"), "0.000%", n=3)
-oline("Builder subscription, a month", o_case_inp("price_b"), F_MONEY, n=3)
-oline("Team cap", o_case_inp("team_cap"), F_CNT, n=3)
-orow += 1
-oline("Loans using IRIS, end of Year 5", o_case_y5("livef"), F_CNT, n=3)
-oline("Year 5 revenue", o_case_y5("rev"), F_MONEY, bold=True, n=3)
-oline("Year 5 EBITDA", o_case_y5("op"), F_MONEY, bold=True, n=3)
+    block("One input changed (base case)", base_row + [(v["group"], v["change"], v, False) for v in SD["variants"] if v.get("kind", "one") == "one"])
+    block("Downside cases (base case)", base_row + [(v["group"], v["change"], v, False) for v in SD["variants"] if v.get("kind") == "down"])
 
 from openpyxl.worksheet.properties import PageSetupProperties
 for sheet in wb.worksheets:
@@ -965,9 +866,9 @@ for sheet in wb.worksheets:
     sheet.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
     sheet.page_setup.fitToWidth = 1
     sheet.page_setup.fitToHeight = 0
-wo.page_setup.fitToHeight = 1  # the Overview prints on a single page
-# Order: Overview, Summary, Sensitivities, Market, Inputs, then the three monthly sheets.
-ORDER = ["Overview", "Summary", "Sensitivities", "Market", "Inputs", "Base", "Upside", "Conservative"]
+ws.page_setup.fitToHeight = 1  # the Summary prints on a single page
+wu.page_setup.fitToHeight = 1
+ORDER = ["Summary", "Inputs", "Model", "Unit economics", "Market", "Sensitivities"]
 wb._sheets = [wb[n] for n in ORDER if n in wb.sheetnames] + [s for s in wb.worksheets if s.title not in ORDER]
 wb.active = 0
 wb.properties.title = "IRIS five-year model"
