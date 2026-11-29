@@ -3,6 +3,16 @@
 Substantive changes to the deck, newest first. Versions are the Slides artifact's version numbers; the repository baseline is v307 as published on 29 October 2026 (artifact version id 1793270675-17c7, which also carries the owner's in-page edits made after v307 and before the baseline copy).
 
 
+## 29 November 2026, 17:40: owner comments on slides 3, 4, 5, 8, 9 and 10 (v880, 1795937610-cd58; v886, 1795937704-9c3b)
+
+- Slide 4 closing line (owner: explain why risk now sits in one pool of equity, and why that is the trend): "Since 2021, rising costs on fixed-price contracts have broken builders, so the survivors take on less risk and more developers build in-house or with a partner builder. The builder’s margin and the developer’s equity become one pool of money: a cost overrun has no separate builder balance sheet to absorb it before it reaches the lender. Yet the lender still sees a monthly certificate of work done. Appendix A2, A3." Three lines at line-height 1.3; systems row up 13px, table up 30px, line at 826px, ending about 920px. Notes left as they were (at their 4,000-character limit); A3 carries the sources.
+- Slide 8 closing line (owner: "reads as slop... give the impact"): "From July 2027, the fund industry’s standard requires each loan’s value to be independently checked, ideally each quarter (FSC Standard 30). A construction loan’s value turns on its cost to finish and completion date, which lenders now take on the builder’s word." Two lines, moved up to 846px.
+- Slide 9 heading, second line (owner's wording): "IRIS makes risk transparent for all project stakeholders." One line, measured.
+- Slide 10, design-partner row, who pays (owner: make clear why no one pays): "No one yet: free while the lender helps design it." Two lines; the row keeps its height.
+- Slide 3 headline metrics and slide 5 failure modes: suggestions only, in their threads, at the owner's direction (no change). On slide 5, made-up cases were not put under "three real jobs"; labelled common failure patterns were offered instead, awaiting the owner's choice.
+- Owner's in-page edits synced: slides 6, 7, 10 and 11 (text and positions).
+- Checks: tie-out 88 checks, 0 failed; banned words clean on the changed slides.
+
 ## 29 November 2026, 17:50: team capped at 20 (main v867, 1795936664-0fc5; appendix v32, 1795936667-7ce0)
 
 - Owner: "we are NOT going to get to 60 people... cap the team at 20 people"; asked who then checks about 465 live jobs and loans at month 60, he chose the software, with a few analysts on exceptions (D-60).
