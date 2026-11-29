@@ -3,6 +3,10 @@
 Substantive changes to the deck, newest first. Versions are the Slides artifact's version numbers; the repository baseline is v307 as published on 29 October 2026 (artifact version id 1793270675-17c7, which also carries the owner's in-page edits made after v307 and before the baseline copy).
 
 
+## 29 November 2026, 16:26: slide 13 contacts as two plain lines (v866, 1795933607-4f09)
+
+- Owner: the v865 contact block (four aligned columns, bold names, an empty cell under the lead-in) read as poorly formatted. Next steps is now one paragraph of two lines, set like the row above it: "Book a walk-through: James on +61 409 383 030 or Gopesh on +61 436 112 249." then both emails. Measured 881 and 890px of 1,260; the block height and the runway note are as in v865.
+
 ## 29 November 2026, 16:21: slide 6 builders cell; slide 13 phone numbers (v855, 1795933056-1fd2; v865, 1795933306-cd77)
 
 - Slide 6 (owner comment, "needs to be 3 lines to match the two next to it"): IRIS for Builders now reads "The same view, first. The builder protects its margin by fixing problems while they are still cheap. $3,500 a month per live job." Measured three lines at 528px (476, 478, 392), the price whole on the third line; the row height is unchanged because the other two cells were already three lines.
