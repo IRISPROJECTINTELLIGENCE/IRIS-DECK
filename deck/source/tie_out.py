@@ -107,7 +107,8 @@ chk("13", "runway line", f"The round covers {RW} months of costs before any reve
 chk("13 notes", "runway notes", f"covers {RW} months of the plan’s costs; with the plan’s revenue cash stays above ${int(rnd(low/1000))}K", ran)
 # A5
 a5r = lambda key: mv(key)
-chk("A5", "building work", f"${rnd(mv('Apartment building work a year')+mv('Commercial and industrial work a year'),1)}bn", a5)
+chk("A5", "apartment work", f"${rnd(mv('Apartment building work a year'),1)}bn", a5)
+chk("A5", "commercial work", f"${rnd(mv('Commercial and industrial work a year'),1)}bn", a5)
 chk("A5", "value under construction", f"${int(rnd(mv('All work under construction, Australia')))}bn", a5)
 chk("A5", "with a facility", f"${int(rnd(mv('Work under construction with a construction loan')))}bn", a5)
 chk("A5", "live jobs", f"{int(round(live_n)):,} {int(round(live_dev)):,} with a facility; {int(round(live_oth))} without", a5)
