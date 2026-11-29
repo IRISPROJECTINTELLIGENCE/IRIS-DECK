@@ -3,6 +3,10 @@
 Substantive changes to the deck, newest first. Versions are the Slides artifact's version numbers; the repository baseline is v307 as published on 29 October 2026 (artifact version id 1793270675-17c7, which also carries the owner's in-page edits made after v307 and before the baseline copy).
 
 
+## 29 November 2026, 17:45: slide 11 market panel points to its workings (v889, 1795937797-ad46)
+
+- Owner: the job counts need an appendix link. The panel label reads "Market · Australia · sources A5" (513 of 560px, one line); A5 shows the build-up from IBISWorld building work and ABS build times to 4,330 live jobs at a $40M average, and A7 lists the sources. Built on the owner's save of the same minute, which set the team row to "20"; the tie-out check follows his wording.
+
 ## 29 November 2026, 17:40: owner comments on slides 3, 4, 5, 8, 9 and 10 (v880, 1795937610-cd58; v886, 1795937704-9c3b)
 
 - Slide 4 closing line (owner: explain why risk now sits in one pool of equity, and why that is the trend): "Since 2021, rising costs on fixed-price contracts have broken builders, so the survivors take on less risk and more developers build in-house or with a partner builder. The builder’s margin and the developer’s equity become one pool of money: a cost overrun has no separate builder balance sheet to absorb it before it reaches the lender. Yet the lender still sees a monthly certificate of work done. Appendix A2, A3." Three lines at line-height 1.3; systems row up 13px, table up 30px, line at 826px, ending about 920px. Notes left as they were (at their 4,000-character limit); A3 carries the sources.

@@ -64,7 +64,7 @@ chk("11", "new loans per lender", f"New loans per lender {iv('New loans each len
 chk("11", "book re-signed", f"Existing loans re-signed {int(iv('Existing loans each lender brings onto IRIS'))} per lender", ec)
 chk("11", "term", f"Loan term {int(iv('Months each loan stays on IRIS'))} months", ec)
 cap = int(iv('Most people on the team at any time'))
-chk("11", "team cap", f"Team size {cap} at most", ec)
+chk("11", "team cap", f"Team size {cap}", ec)
 assert ue("Largest team in any month") <= cap and max(team) <= cap, "the team must stay within its cap"
 chk("11", "lenders at year end", "Lenders (a company target) " + " ".join(str(int(rnd(x))) for x in len_), ec)
 chk("11", "loans at year end", "Loans under IRIS " + " ".join(str(int(rnd(x))) for x in fac), ec)
