@@ -59,14 +59,17 @@ BASIS = {
     "oncost": ("Reported", "Compulsory superannuation: 12% of salary from 1 July 2025 (Australian Taxation Office)."),
     "sal_raise": ("Estimate", "Annual pay rises from Year 3."),
     "sal_found2": ("Company decision", "Each director's salary from Year 3, once the seed is in and lenders are live."),
-    "an_ratio": ("Estimate", "How many live jobs and loans one deployment analyst looks after, to month 24. The analyst checks each job's figures against its source records every month. The model hires analysts automatically as the number of jobs grows. This is the largest cost driver in the model."),
-    "an_ratio_end": ("Estimate", "How many live jobs and loans one deployment analyst looks after by month 60. The software takes on more of the monthly checking as it matures, so the number rises evenly from month 25 to month 60. Set on 28 November 2026."),
+    "an_ratio": ("Estimate", "How many live jobs and loans one deployment analyst looks after, to month 24, while the team is below its cap. The analyst checks each job's figures against its source records and handles the exceptions the software flags. The model hires analysts automatically as the number of jobs grows, until the team reaches its cap."),
+    "an_ratio_end": ("Estimate", "How many live jobs and loans one deployment analyst looks after by month 60 while the team is below its cap. The number rises evenly from month 25. Once the team reaches its cap, no more analysts are hired and the software carries the extra checking, so each analyst covers more (the Summary shows the number at month 60)."),
     "an_sal": ("Estimate", "Deployment analyst salary, Brisbane and Gold Coast market rate, 2026."),
     "ls_ratio": ("Estimate", "How many lenders one lender success manager looks after. The manager prepares the reviews each lender's credit committee needs and holds the relationship. The lender onboarding lead, a fixed role, sets up each new lender."),
     "ls_sal": ("Estimate", "Lender success manager salary, market rate, 2026."),
     "eng_base": ("Company decision", "Engineers hired from month 16, after the seed, before lenders scale."),
     "eng_ratio": ("Estimate", "One more engineer for every four lenders. All lenders share one lender view, so each new lender adds set-up work (its loan structures, reporting formats and security review), not a new product."),
     "eng_sal": ("Estimate", "Engineer salary, market rate, 2026."),
+    "team_cap": ("Company decision", "The most people IRIS employs at any time, directors included. Set by the directors on 29 November 2026. The places go first to the two directors, the seven roles in the hire table, up to two lender success managers and up to four engineers; deployment analysts fill what is left. Once the team is full, the software does the routine monthly checking and the analysts handle exceptions."),
+    "ls_max": ("Company decision", "The most lender success managers, under the team cap. Set on 29 November 2026."),
+    "eng_max": ("Company decision", "The most engineers hired by formula, under the team cap. The security and platform engineer and the data engineer in the hire table are counted separately. Set on 29 November 2026."),
     "onb_cost": ("Estimate", "One-off cost to connect a new loan's project: setting up the connections to its systems, matching its records and the first check against the builder's figures."),
     "comm": ("Estimate", "Sales commission: 8% of each new loan's first-year fee."),
     # 7. Other costs
@@ -95,7 +98,7 @@ YEAR_BASIS = {
 TABLE_BASIS = {
     "lenders": "Company target. The month each lender puts its first loan on IRIS. Lender 1 is the first lender partner, at month 12; the rest follow once it has a live result: 1, 3, 8, 14 and 20 lenders by the end of Years 1 to 5. These dates are the plan, not evidence. The lending market is concentrated (the five largest lenders hold 52% of real estate private credit: CBRE, November 2026), so a few lenders carry most of the loans. Change a month to test a slower start; the Sensitivities sheet shows lenders a year late and no lender at all.",
     "builders": "Company target. The month each builder starts paying. Five builders at about six jobs each by month 36. From Year 4, builders already working on loans that use IRIS bring their other jobs, so the number of builders rises with lenders.",
-    "hires": "Company decision. Fixed roles and the month each starts. Analysts, lender success managers and engineers are not in this table: they are hired by formula as jobs and lenders grow (section 6).",
+    "hires": "Company decision. Fixed roles and the month each starts. Analysts, lender success managers and engineers are not in this table: they are hired by formula as jobs and lenders grow, within the team cap (section 6). Eight roles in the earlier plan were dropped on 29 November 2026 to keep the team at 20.",
     "sal": "Estimate. Market salaries for Brisbane and the Gold Coast, 2026, in Year 1 terms; they rise with the salary-growth input from Year 3.",
 }
 

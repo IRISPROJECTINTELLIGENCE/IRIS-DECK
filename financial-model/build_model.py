@@ -261,6 +261,9 @@ inp("ls_sal", "Lender success manager salary", 140000, 140000, 140000, "A$ a yea
 inp("eng_base", "Engineers from month 16, before extra ones for lenders", 2, 2, 1, "people", "Company", "Connectors, platform, reliability.", F_INT)
 inp("eng_ratio", "Lenders for each extra engineer", 4, 4, 4, "per engineer", "Estimate", "The lender view is shared across lenders: each new lender adds set-up work (facility structures, reporting formats, security review), not a new product (D-59).", "0.0")
 inp("eng_sal", "Engineer salary", 170000, 170000, 170000, "A$ a year", "Estimate", "", F_MONEY)
+inp("team_cap", "Most people on the team at any time", 20, 20, 20, "people", "Company decision", "", F_INT, key_decision=True)
+inp("ls_max", "Most lender success managers", 2, 2, 2, "people", "Company decision", "", F_INT)
+inp("eng_max", "Most engineers, besides the two engineering roles in the hire table", 4, 4, 4, "people", "Company decision", "", F_INT)
 inp("onb_cost", "One-off cost to connect each new loan", 4000, 4000, 5000, "A$", "Estimate", "Connector setup, record mapping and the first reconciliation, mostly contractor and analyst time.", F_MONEY)
 inp("comm", "Sales commission on each new loan", 0.08, 0.08, 0.08, "% of its first-year fee", "Estimate", "Paid on each new facility's first-year fee.", F_PCT)
 HIRES = [
@@ -268,18 +271,13 @@ HIRES = [
     ("Lender onboarding lead", 150000, 18, 16, 999),
     ("Head of product and risk", 180000, 22, 19, 999),
     ("Security and platform engineer", 170000, 34, 29, 999),
-    ("Sales, lenders 1", 160000, 37, 31, 999),
+    ("Sales, lenders", 160000, 37, 31, 999),
     ("Finance and operations", 130000, 38, 33, 999),
-    ("Product manager", 150000, 40, 35, 999),
-    ("Sales, lenders 2", 160000, 43, 37, 999),
-    ("Head of sales", 200000, 44, 38, 999),
-    ("Data and machine-learning engineer 1", 180000, 45, 39, 999),
-    ("Support 1", 100000, 48, 42, 999),
-    ("Marketing and content", 120000, 48, 42, 999),
-    ("Data and machine-learning engineer 2", 180000, 53, 47, 999),
-    ("Support 2", 100000, 56, 50, 999),
-    ("Legal and compliance", 160000, 50, 44, 999),
+    ("Data and machine-learning engineer", 180000, 45, 39, 999),
 ]
+# 29 November 2026 (owner, D-60): the team is capped at 20 people. Eight roles of the earlier table were dropped
+# (product manager, second lender salesperson, head of sales, second data engineer, two support roles, marketing,
+# legal and compliance); their work sits with the directors, the roles above and outside advisers.
 table("hires", "Other hires: the month each role starts",
       [(r[0], r[2], r[3], r[4]) for r in HIRES], ["Role", "Base", "Upside", "Conservative"],
       "Fixed roles. Deployment analysts, lender success managers and engineers are hired by formula as facilities and lenders grow (inputs above). Salaries in the next table.")
@@ -440,9 +438,14 @@ def build_month_sheet(ws, col, title):
     row_def("arr", "Annual revenue rate (this month's revenue × 12)", "A$", lambda m, p: f"={m}{R['rev']}*12", F_MONEY, "stock")
     blank()
     blank("Team and costs")
-    row_def("n_an", "Deployment analysts (number)", "people", lambda m, p: f"=IF({m}$3<16,0,ROUNDUP(({m}{R['livef']}+{m}{R['paid']})/({I('an_ratio',col)}+({I('an_ratio_end',col)}-{I('an_ratio',col)})*MAX(0,MIN(1,({m}$3-24)/36))),0))", F_CNT, "stock")
-    row_def("n_ls", "Lender success managers (number)", "people", lambda m, p: f"=IF({m}$3<16,0,ROUNDUP({m}{R['lenders']}/{I('ls_ratio',col)},0))", F_CNT, "stock")
-    row_def("n_eng", "Engineers (number)", "people", lambda m, p: f"=IF({m}$3<16,0,{I('eng_base',col)}+ROUNDUP({m}{R['lenders']}/{I('eng_ratio',col)},0))", F_CNT, "stock")
+    # Analysts are hired at the ratio, up to the places the team cap leaves once every other role is at its most:
+    # cap - directors - the fixed roles hired in this case - most lender success managers - most engineers.
+    # The limit is the same every month, so analysts are never let go to make room for a later hire.
+    row_def("n_an", "Deployment analysts (number)", "people", lambda m, p: (
+        f"=IF({m}$3<16,0,MAX(0,MIN(ROUNDUP(({m}{R['livef']}+{m}{R['paid']})/({I('an_ratio',col)}+({I('an_ratio_end',col)}-{I('an_ratio',col)})*MAX(0,MIN(1,({m}$3-24)/36))),0),"
+        f"{I('team_cap',col)}-{I('n_found',col)}-COUNT({hst})-{I('ls_max',col)}-{I('eng_max',col)})))"), F_CNT, "stock")
+    row_def("n_ls", "Lender success managers (number)", "people", lambda m, p: f"=IF({m}$3<16,0,MIN({I('ls_max',col)},ROUNDUP({m}{R['lenders']}/{I('ls_ratio',col)},0)))", F_CNT, "stock")
+    row_def("n_eng", "Engineers (number)", "people", lambda m, p: f"=IF({m}$3<16,0,MIN({I('eng_max',col)},{I('eng_base',col)}+ROUNDUP({m}{R['lenders']}/{I('eng_ratio',col)},0)))", F_CNT, "stock")
     row_def("c_found", "Directors' pay", "A$", lambda m, p: f"={I('n_found',col)}*IF({m}$4<=2,{I('sal_found',col)},{I('sal_found2',col)})/12*(1+{I('oncost',col)})*(1+{I('sal_raise',col)})^MAX(0,{m}$4-3)", F_MONEY)
     row_def("c_hire", "Other staff pay (the hire table)", "A$", lambda m, p: f"=SUMPRODUCT(ISNUMBER({hst})*({hst}<={m}$3)*{sal})/12*(1+{I('oncost',col)})*(1+{I('sal_raise',col)})^MAX(0,{m}$4-2)", F_MONEY)
     row_def("c_an", "Deployment analysts' pay", "A$", lambda m, p: f"={m}{R['n_an']}*{I('an_sal',col)}/12*(1+{I('oncost',col)})*(1+{I('sal_raise',col)})^MAX(0,{m}$4-2)", F_MONEY)
@@ -693,6 +696,8 @@ UE = [
     ("fee_ab", "Revenue a year from one paid builder job", f"=Inputs!$B${REF['price_b']}*12", F_MONEY),
     ("per_bp", "Year 5 lender revenue for each basis point (0.01%) of fee", f"={nm}!${Y5}${R['rev_f']}/Inputs!$B${REF['bps']}", F_MONEY),
     ("rpe", "Revenue per team member, Year 5", f"=IF({nm}!${Y5}${R['head']}=0,0,{nm}!${Y5}${R['rev']}/{nm}!${Y5}${R['head']})", F_MONEY),
+    ("maxteam", "Largest team in any month (capped at 20)", f"=MAX({nm}!${mcol(1)}${R['head']}:${mcol(MONTHS)}${R['head']})", F_CNT),
+    ("jpa", "Jobs and loans per deployment analyst at month 60", f"=IF({nm}!${mcol(60)}${R['n_an']}=0,0,({nm}!${mcol(60)}${R['livef']}+{nm}!${mcol(60)}${R['paid']})/{nm}!${mcol(60)}${R['n_an']})", F_CNT1),
     ("low_b", "Lowest cash balance with the seed (base)", f"=MIN({nm}!${mcol(1)}${R['cash1']}:${mcol(MONTHS)}${R['cash1']})", F_MONEY),
     ("neg_b", "First month cash with the seed falls below zero (base)", f"=MIN({nm}!${mcol(1)}${R['neg1']}:${mcol(MONTHS)}${R['neg1']})", F_NONE),
     ("low_c", "Lowest cash balance with the seed (conservative)", f"=MIN({nmc}!${mcol(1)}${Rc['cash1']}:${mcol(MONTHS)}${Rc['cash1']})", F_MONEY),
@@ -702,7 +707,7 @@ UE = [
     ("arr49", "Annual revenue rate at month 49 (that month's revenue × 12)", f"={nm}!${mcol(49)}${R['arr']}", F_MONEY),
     ("arr60", "Annual revenue rate at month 60: the obtainable market (SOM)", f"={nm}!${mcol(60)}${R['arr']}", F_MONEY),
     ("u_fee", "One loan for one year: the fee (base)", f"={FEE}", F_MONEY),
-    ("u_an", "less the deployment analyst's time on that loan (Year 5 pay)", f"=-Inputs!$B${REF['an_sal']}*(1+Inputs!$B${REF['oncost']})*(1+Inputs!$B${REF['sal_raise']})^3/Inputs!$B${REF['an_ratio_end']}", F_MONEY),
+    ("u_an", "less the deployment analyst's time on that loan (month 60 workload)", "=-Inputs!$B$" + str(REF['an_sal']) + "*(1+Inputs!$B$" + str(REF['oncost']) + ")*(1+Inputs!$B$" + str(REF['sal_raise']) + ")^3/IF(B{jpa}=0,1,B{jpa})", F_MONEY),
     ("u_cl", "less cloud and AI model use for that loan", f"=-Inputs!$B${REF['cloud_var']}*12", F_MONEY),
     ("u_acq", "less sales commission and connection cost, over the loan's life", f"=-(Inputs!$B${REF['comm']}*{FEE}+Inputs!$B${REF['onb_cost']})/(Inputs!$B${REF['fac_term']}/12)", F_MONEY),
     ("u_con", "Profit from one loan a year after its own costs (contribution)", "=SUM(B{u_fee}:B{u_acq})", F_MONEY),
@@ -971,8 +976,9 @@ hyears("The three revenue lines added together.", base_y("rev"), F_MONEY, "A$ a 
 hyears("For comparison, the annual revenue rate at each year end: that month's revenue × 12", base_y("arr"), F_MONEY, "A$ a year")
 
 hstep("8. Costs")
-hyears(f"Salaries, with {V['oncost']:.0%} superannuation: the two directors, the other hires on their start dates, and three roles that grow "
-       "with the business (deployment analysts, lender success managers and engineers)", summ_y("c_people"), F_MONEY, "A$ a year")
+hyears(f"Salaries, with {V['oncost']:.0%} superannuation: the two directors, {len(HIRES)} other hires on their start dates, and three roles that grow "
+       f"with the business (deployment analysts, lender success managers and engineers). The team is capped at {V['team_cap']} people; once it is full, "
+       "the software does the routine monthly checking and the analysts handle the exceptions.", summ_y("c_people"), F_MONEY, "A$ a year")
 hyears("Team at the end of each year", base_y("head"), F_CNT, "people")
 hyears("Platform build, cloud and security", summ_y("c_plat"), F_MONEY, "A$ a year")
 hyears("Sales, commissions, connecting new loans, legal, insurance and office", summ_y("c_go"), F_MONEY, "A$ a year")
@@ -1013,9 +1019,11 @@ EXPL = [
     ("rev_a", f"assessments (both rows above) × ${V['assess_fee']:,.0f}."),
     ("rev", "IRIS for Lenders revenue + IRIS for Builders revenue + assessment revenue."),
     ("arr", "at month 60 this is the obtainable market (SOM) used on the Market sheet."),
-    ("n_an", f"from month 16: (loans using IRIS + paid builder jobs) ÷ the number one analyst looks after, rounded up. That number is {V['an_ratio']} to month 24, then rises evenly to {V['an_ratio_end']} by month 60."),
-    ("n_ls", f"from month 16: lenders requiring IRIS ÷ {V['ls_ratio']}, rounded up."),
-    ("n_eng", f"from month 16: {V['eng_base']} engineers, plus one for every {V['eng_ratio']:g} lenders (rounded up)."),
+    ("n_an", f"from month 16: (loans using IRIS + paid builder jobs) ÷ the number one analyst looks after ({V['an_ratio']} to month 24, rising evenly to {V['an_ratio_end']} by month 60), rounded up. "
+             f"But no more than the places the {V['team_cap']}-person cap leaves once the directors, the other hires and the most lender success managers and engineers are counted. "
+             "Once the team is full, the software carries the extra checking, so each analyst covers more jobs (the Summary shows how many at month 60)."),
+    ("n_ls", f"from month 16: lenders requiring IRIS ÷ {V['ls_ratio']}, rounded up, and no more than {V['ls_max']}."),
+    ("n_eng", f"from month 16: {V['eng_base']} engineers, plus one for every {V['eng_ratio']:g} lenders (rounded up), and no more than {V['eng_max']}."),
     ("c_found", f"{V['n_found']} directors × salary ÷ 12 × {1 + V['oncost']:.2f} for superannuation. ${V['sal_found']:,.0f} each in Years 1 and 2, ${V['sal_found2']:,.0f} from Year 3, rising {V['sal_raise']:.0%} a year from Year 4."),
     ("c_hire", f"the salaries of the hires in the Inputs hire table that have started, ÷ 12 × {1 + V['oncost']:.2f}, rising {V['sal_raise']:.0%} a year from Year 3."),
     ("c_an", f"deployment analysts × ${V['an_sal']:,.0f} ÷ 12 × {1 + V['oncost']:.2f}, rising {V['sal_raise']:.0%} a year from Year 3."),
@@ -1107,7 +1115,7 @@ lines = [
     ("Average size of the loans using IRIS: $80M in the base case, $102M upside, $48M conservative. Larger than the market's $48M average loan, because the first lenders fund the larger jobs.", font()),
     ("Fee on each loan: 0.15% a year (15 basis points), paid by the developer. A company decision; no lender has agreed it yet.", font()),
     ("Existing loans each lender brings onto IRIS: 10, as loans are extended or refinanced. This lifts revenue early.", font()),
-    ("Jobs one deployment analyst looks after: 8 to month 24, rising to 15 by month 60. The largest cost driver.", font()),
+    ("The team is capped at 20 people. Once it is full, the software does the routine monthly checking and a few deployment analysts handle the exceptions, so each analyst covers far more jobs by month 60 (shown on the Summary). This is the claim the cost line rests on.", font()),
     ("Share of commercial work on jobs of $10M or more: 65%. It affects the market size only, and there is no outside source for it.", font()),
     ("Lenders keep adding loans for the full five years. The Sensitivities sheet shows what happens if each lender stops after three years.", font()),
     ("", None),

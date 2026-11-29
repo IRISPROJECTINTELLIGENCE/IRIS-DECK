@@ -63,7 +63,9 @@ chk("11", "assessment price", f"Assessments: per engagement ${int(iv('Fee for on
 chk("11", "new loans per lender", f"New loans per lender {iv('New loans each lender puts on IRIS a month')} a month", ec)
 chk("11", "book re-signed", f"Existing loans re-signed {int(iv('Existing loans each lender brings onto IRIS'))} per lender", ec)
 chk("11", "term", f"Loan term {int(iv('Months each loan stays on IRIS'))} months", ec)
-chk("11", "analyst ratio", f"Live jobs per analyst {int(iv('Jobs and loans one deployment analyst looks after, to month 24'))}, rising to {int(iv('Jobs and loans one deployment analyst looks after, by month 60'))}", ec)
+cap = int(iv('Most people on the team at any time'))
+chk("11", "team cap", f"Team size {cap} at most", ec)
+assert ue("Largest team in any month") <= cap and max(team) <= cap, "the team must stay within its cap"
 chk("11", "lenders at year end", "Lenders (a company target) " + " ".join(str(int(rnd(x))) for x in len_), ec)
 chk("11", "loans at year end", "Loans under IRIS " + " ".join(str(int(rnd(x))) for x in fac), ec)
 chk("11", "builder jobs at year end", "Builder jobs " + " ".join(str(int(rnd(x))) for x in jobs), ec)
@@ -140,8 +142,9 @@ def sens_in(group, change):
         if SN.cell(row=r, column=2).value == change:
             return dict(rev5=SN.cell(row=r, column=3).value, e5=SN.cell(row=r, column=5).value, low=SN.cell(row=r, column=7).value, neg=SN.cell(row=r, column=8).value)
     raise KeyError((group, change))
-an10 = sens_in("Jobs per deployment analyst by month 60", "10")
-chk("A6 notes", "analyst lever", f"ten jobs each by month 60 takes Year 5 EBITDA to {m1(an10['e5'])}", a6n)
+cap30 = sens_in("Team cap (base 20 people)", "30 people")
+chk("A6 notes", "team cap lever", f"a team of 30 takes Year 5 EBITDA to {m1(cap30['e5'])}", a6n)
+chk("A6 notes", "jobs per analyst", f"about {int(rnd(ue('Jobs and loans per deployment analyst at month 60')))} live jobs and loans each by month 60", a6n)
 ret = sens("Each lender stops adding new loans after three years")
 chk("A6 notes", "retention", f"Year 5 revenue would fall by {m1(rev[4]-ret['rev5'])}", a6n)
 # A11 downside cases (Sensitivities sheet; page id apx-downside)

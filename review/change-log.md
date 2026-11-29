@@ -3,6 +3,13 @@
 Substantive changes to the deck, newest first. Versions are the Slides artifact's version numbers; the repository baseline is v307 as published on 29 October 2026 (artifact version id 1793270675-17c7, which also carries the owner's in-page edits made after v307 and before the baseline copy).
 
 
+## 29 November 2026, 17:50: team capped at 20 (main v867, 1795936664-0fc5; appendix v32, 1795936667-7ce0)
+
+- Owner: "we are NOT going to get to 60 people... cap the team at 20 people"; asked who then checks about 465 live jobs and loans at month 60, he chose the software, with a few analysts on exceptions (D-60).
+- Model: hire table cut from fifteen roles to seven; at most two lender success managers and four formula engineers; deployment analysts fill the places left under the cap (five). Base: team 2 / 14 / 17 / 20 / 20 (was 2 / 16 / 26 / 47 / 60); costs $0.67M / $2.43M / $5.24M / $8.55M / $11.65M; EBITDA −$0.48M / −$0.11M / $4.1M / $14.2M / $28.8M, 71% (was $23.2M, 57%); contribution per loan 91%; about 93 jobs per analyst at month 60. Revenue unchanged in all cases; conservative unchanged; lowest cash unchanged; the seed is still needed by month 18 if lenders are a year late.
+- Slide 11: Team row, People, Total costs and EBITDA rows; the staffing line in the left panel now reads "Team size: 20 at most"; notes. Slide 13 notes: revenue covers costs from month 21. A6: contribution 91%, a Team row (20 at most; 93 jobs per analyst), EBITDA margin 71%; notes. A11: EBITDA column re-run. Sensitivities: the analyst-ratio case is replaced by a 25- and 30-person cap.
+- Checks: recalc 0 errors; tie-out 88 checks, 0 failed; appendix generator 0 problems; CLAUDE.md, claims register and the model README updated.
+
 ## 29 November 2026, 17:20: financial model in plain English (workbook only; no figure changed)
 
 - Owner: the model must be easy to follow, with no shorthand. Every heading, row label, unit and note in `IRIS_model_5y.xlsx` rewritten in plain words: "loan" for facility, "loans using IRIS" and "lenders requiring IRIS" for "under the condition", 0.15% beside 15 basis points, TAM, SAM, SOM and EBITDA spelled out, no decision numbers, "re-papering", "run rate", "C&I", "PI" or "ML".
