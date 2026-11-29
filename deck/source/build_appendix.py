@@ -35,7 +35,8 @@ PAGES = [
    [("Refinance or extend", "key"), "The borrower’s information", "Each risk traced to its record"],
    [("Step in when a builder fails", "key"), "Records rebuilt by hand", "Where the job stood on day one"],
   ],
-  foot="Planned: live on a facility beside the lender’s QS at month 9."),
+  foot="Planned: live on a facility beside the lender’s QS at month 9.",
+  src="Sources: AIQS guidance note, Construction Financing Reports (2019), for what the QS reports; the directors’ observation of lender practice."),
 
  dict(id="apx-mechanism", num="A2", label="Appendix A2 · Backs slide 4 · Beneath the QS report",
   h2="Six causes sit beneath the lender’s QS report.",
@@ -52,7 +53,8 @@ PAGES = [
    ("Builder’s statutory declaration", [
      ["**Trades paid.** What each trade is owed, and how late.", ("PayApps, Jobpac", "muted")]]),
   ],
-  foot="Basis: AIQS guidance note (2019) and founder observation."),
+  foot=None,
+  src="Sources: AIQS guidance note, Construction Financing Reports (2019); QBCC on supporting statements; ASIC media release 16-325MR (2016); the directors’ observation."),
 
  dict(id="apx-since-2021", num="A3", label="Appendix A3 · Backs slide 4 · Since 2021",
   h2="Four changes since 2021 moved risk inside the project.",
@@ -61,10 +63,11 @@ PAGES = [
   rows=[
    [("Fixed prices", "key"), "The 2021–23 cost shock broke builders on fixed prices.", ("Six large builders failed, 2022–25", "muted")],
    [("Thinner builders", "key"), "Less balance sheet to absorb an overrun.", ("About a quarter of insolvencies (ASIC)", "muted")],
-   [("In-house delivery", "key"), "One pool of capital takes the loss.", ("Founder observation; Bathla", "muted")],
+   [("In-house delivery", "key"), "One pool of capital takes the loss.", ("Directors’ observation; Bathla", "muted")],
    [("Fewer presales", "key"), "Less of the exit sold before drawdown.", ("No presales: 18% to 37% of lenders", "muted")],
   ],
-  foot=None),
+  foot=None,
+  src="Sources: ASIC insolvency statistics (14 September 2026); Stamford Capital lender survey (March–April 2026); press reports of the builder failures."),
 
 
 
@@ -81,7 +84,8 @@ PAGES = [
    [("What if a builder refuses?", "key"), "It sees each finding first and keeps its rates.", ("Untested", "status")],
    [("Will the drafting hold?", "key"), "Lawyers confirm the documents.", ("Month 9 opinion", "status")],
   ],
-  foot=None),
+  foot=None,
+  src="Sources: AIQS guidance note (2019); BRB Modular v AWX [2015] QSC 218; the directors’ experience of facility and side deed terms. Not legal advice: a legal opinion is due at month 9."),
 
  dict(id="apx-sources", num="A7", label="Appendix A7 · Backs slides 2, 3 and 8 · Sources",
   h2="Where the deck’s public figures come from.",
@@ -92,7 +96,8 @@ PAGES = [
    [("Bathla: 540 entities, $3.3bn, about 40 funds", "key"), "2, 8", "ASIC data; AFR; Bloomberg"],
    [("$3.08bn owed to secured lenders", "key"), "3", "The Urban Developer, 25 September 2026"],
    [("A project rated low to medium risk", "key"), "3", "Rampart, 6 September 2026; being confirmed"],
-   [("Replacement builder prices 20–40%", "key"), "3", "Founder observation"],
+   [("Replacement builder prices 20–40%", "key"), "3", "Directors’ observation"],
+   [("Eight large builder and developer failures", "key"), "3", "Press reports, 2020 to 2026"],
    [("Cash rate, CPI, dwelling values", "key"), "8", "RBA, ABS, Cotality, November 2026"],
    [("ASIC review and enforcement warning", "key"), "8", "ASIC, September 2026"],
    [("Presales and lending terms", "key"), "8", "Stamford Capital; Gravity Capital, 2026"],
@@ -101,7 +106,7 @@ PAGES = [
   foot=None),
 
  dict(id="apx-landscape", num="A8", label="Appendix A8 · Backs slide 9 · The landscape",
-  h2="No product found reconciles a builder’s systems for the lender.",
+  h2="No product found reconciles a builder’s systems for the lender to understand delivery risk.",
   stand="**Slide 9** names nine. About sixty were reviewed, October–November 2026, in six groups.",
   cols=["420px", "560px", "1fr"], head=["Group", "Examples", "Where it stops"],
   rows=[
@@ -112,7 +117,8 @@ PAGES = [
    [("Owner controls", "key"), "Mastt, Kahua, Northspyre, Octant", "The owner’s ledgers and summaries"],
    [("Restructuring advisers", "key"), "KordaMentha, McGrathNicol, FTI", "Rebuild the position by hand"],
   ],
-  foot="The full table is sent with the deck."),
+  foot="The full table is sent with the deck.",
+  src="Sources: each product’s own website and public material, reviewed in October 2026 and re-read on 26 November 2026. In-house tools at builders and lenders are not visible."),
 
  dict(id="apx-recovery", num="A9", label="Appendix A9 · Backs slides 3, 6 and 11 · Assessments",
   h2="An assessment reads a troubled project’s records for a fixed fee.",
@@ -125,7 +131,8 @@ PAGES = [
    [("Access", "key"), "Simplest where IRIS is already on the job; else the administrator agrees."],
    [("Scale", "key"), "About 14 in Year 5, about 2% of revenue."],
   ],
-  foot=None),
+  foot=None,
+  src="Sources: published QS fee guides (2026) for the fee benchmark; the IRIS five-year financial model, base case, for volumes."),
 
  dict(id="apx-risks", num="A10", label="Appendix A10 · Backs slide 13 · Risks",
   h2="Six risks, each with a date by which we will know.",
@@ -149,17 +156,18 @@ PAGES_NEW = {
  "apx-sizing": dict(id="apx-sizing", num="A5", label="Appendix A5 · Backs slide 11 · Market sizing",
   h2="The market counts each live job once, at one price.",
   stand="**Slide 11** gives $291M, $254M and $49.2M. Each step is a formula on the workbook’s Market sheet.",
-  cols=["470px", "170px", "1fr"], head=["Step", ("Value", "num"), "How it is worked out"],
+  cols=["350px", "120px", "1fr", "380px"], head=["Step", ("Value", "num"), "How it is worked out", "Source"],
   rows=[
-   [("Building work a year", "key"), ("$79.6bn", "num"), "Apartments $33.5bn; commercial $70.9bn × 65% on $10M+ jobs"],
-   [("Value under construction", "key"), ("$173bn", "num"), "Work a year × build time: 29 and 24 months"],
-   [("With a construction facility", "key"), ("$139bn", "num"), "Developer-funded: 88% and 73% (IBISWorld)"],
-   [("Live jobs, at $40M average", "key"), ("4,328", "num"), "3,465 with a facility; 863 without"],
-   [("Total market (TAM)", "total"), ("$291M", "numb"), "3,465 × $72K + 863 × $42K + $4.9M of assessments"],
-   [("Serviceable (SAM)", "total"), ("$254M", "numb"), "The jobs with a facility: where a lender sets the condition"],
-   [("Obtainable (SOM)", "total"), ("$49.2M", "numb"), "Month 60: 373 × $120K + 92 × $42K + assessments"],
+   [("Building work a year", "key"), ("$79.6bn", "num"), "Apartments $33.5bn; commercial $70.9bn × 65% on $10M+ jobs", ("IBISWorld; 65% is our estimate", "muted")],
+   [("Value under construction", "key"), ("$173bn", "num"), "Work a year × build time: 29 and 24 months", ("ABS; 24 months is our estimate", "muted")],
+   [("With a construction facility", "key"), ("$139bn", "num"), "Developer-funded: 88% and 73%", ("IBISWorld", "muted")],
+   [("Live jobs, at $40M average", "key"), ("4,328", "num"), "3,465 with a facility; 863 without", ("Our estimate, checked below", "muted")],
+   [("Total market (TAM)", "total"), ("$291M", "numb"), "3,465 × $72K + 863 × $42K + $4.9M of assessments", ("Our prices", "muted")],
+   [("Serviceable (SAM)", "total"), ("$254M", "numb"), "The jobs with a facility: where a lender sets the condition", ("Our prices", "muted")],
+   [("Obtainable (SOM)", "total"), ("$49.2M", "numb"), "Month 60: 373 × $120K + 92 × $42K + assessments", ("Financial model, base case", "muted")],
   ],
-  foot="$40M is the market’s average job, $48M its average facility (1.2 times), $80M the facilities IRIS targets."),
+  foot="$40M is our estimate of the average job, checked against published averages of $39M, $48M and $61M. The average facility is $48M (1.2 times); IRIS targets $80M facilities.",
+  src="Sources: IBISWorld industry reports on apartment construction (E3019, May 2026) and commercial and industrial building (E3021, July 2026); ABS, Building Activity (June 2026)."),
 
  "apx-model": dict(id="apx-model", num="A6", label="Appendix A6 · Backs slide 11 · Model assumptions",
   h2="The lender drivers set the curve; the margin follows from cost per job.",
@@ -176,7 +184,8 @@ PAGES_NEW = {
    [("EBITDA margin, Year 5", "key"), ("71%", "num"), "Job costs $4.9M; lender staff $1.2M; fixed $5.6M"],
    [("Revenue, Year 5", "total"), ("$40.5M", "numb"), "Months 49 to 60. Month 60 × 12 is the $49.2M run rate"],
   ],
-  foot="Lenders a year late, no lender, or a late seed: A11. Each $10M of facility is about $4.6M of Year 5 revenue."),
+  foot="Lenders a year late, no lender, or a late seed: A11. Each $10M of facility is about $4.6M of Year 5 revenue.",
+  src="Sources: IRIS five-year financial model, base case; CBRE, Private Credit in Australian Real Estate 2026 (15 November 2026); Feasly guide to non-bank development finance (July 2026)."),
 
 
 
@@ -198,7 +207,8 @@ PAGES_NEW = {
    [("No seed", "key"), ("$40.5M", "num"), ("$28.8M", "num"), "Lowest $18K"],
    [("Lenders late and a $1.5M seed at month 21", "key"), ("$24.1M", "num"), ("$13.9M", "num"), "Below zero from month 19"],
   ],
-  foot="On plan, cash stays positive without the seed. If lenders are a year late, the seed needs to land by month 18."),
+  foot="On plan, cash stays positive without the seed. If lenders are a year late, the seed needs to land by month 18.",
+  src="Source: IRIS five-year financial model, Sensitivities sheet (29 November 2026)."),
 
 }
 NEW_ORDER = ["apx-downside"]
@@ -284,7 +294,8 @@ def page_html(pg):
     else:
         for i, row in enumerate(pg["rows"]): out.append(body_row(pg, row, i == 0 and bool(pg.get("head"))))
     out.append("  </div>")
-    if pg.get("foot"): out.append(f'  <p style="{F}; font-size:24px; line-height:1.42; color:{MUTED}">{inline(pg["foot"])}</p>')
+    feet = [t for t in (pg.get("foot"), pg.get("src")) if t]  # the footer line, then the sources line
+    if feet: out.append(f'  <p style="{F}; font-size:24px; line-height:1.42; color:{MUTED}">' + "<br>".join(inline(t) for t in feet) + "</p>")
     out.append(f'  <p style="position:absolute; right:128px; bottom:64px; width:200px; {F}; font-size:24px; text-align:right; color:{MUTED}">{pg["num"]}</p>')
     out.append(f'  <aside>{esc(pg["notes"])}</aside>')
     out.append("</section>\n")
@@ -364,8 +375,11 @@ def measure(pg, lines):
         for r in pg["rows"]: table += row_h(r, px, norm(r[0])[0][:22])
         nrows = len(pg["rows"])
     h += GAP + table
-    if pg.get("foot"):
-        n, ws = lines(runs(pg["foot"]), 24, W); h += GAP + n * 24 * 1.42; rep.append(f"footer {n} line(s) {ws}")
+    fl = 0
+    for key, tag in (("foot", "footer"), ("src", "sources")):
+        if pg.get(key):
+            n, ws = lines(runs(pg[key]), 24, W); fl += n; rep.append(f"{tag} {n} line(s) {ws}")
+    if fl: h += GAP + fl * 24 * 1.42
     spare = H - h
     rep.insert(0, f"{pg['num']:4s} {pg['id']:16s} min height {h:6.1f} / {H}  spare {spare:6.1f}  (+{spare / nrows:4.1f}px a row over {nrows} rows)" + ("   OVER" if spare < 0 else ""))
     return rep
@@ -379,7 +393,7 @@ def main():
     for pg in PAGES:
         s = page_html(pg)
         open(os.path.join(out_dir, pg["id"] + ".html"), "w").write(s)
-        face = plain(" ".join([pg["label"], pg["h2"], pg["stand"], pg.get("foot") or ""] + [norm(c)[0] for c in (pg.get("head") or [])]
+        face = plain(" ".join([pg["label"], pg["h2"], pg["stand"], pg.get("foot") or "", pg.get("src") or ""] + [norm(c)[0] for c in (pg.get("head") or [])]
                         + [norm(c)[0] for r in pg.get("rows", []) for c in r] + [g for g, _ in pg.get("groups", [])]
                         + [norm(c)[0] for _, rs in pg.get("groups", []) for r in rs for c in r]))
         words = len(re.findall(r"[\w$%’'.,–-]+", face.replace("**", "")))

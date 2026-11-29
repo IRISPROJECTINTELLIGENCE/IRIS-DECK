@@ -114,7 +114,7 @@ chk("A5", "live jobs", f"{int(round(live_n)):,} {int(round(live_dev)):,} with a 
 chk("A5", "TAM formula", f"{int(round(live_dev)):,} × ${int(mv('Loan fee a year on an average market loan')/1000)}K + {int(round(live_oth))} × ${int(mv('Builder subscription a year, per job')/1000)}K + ${rnd(mv('Assessment fees a year, Australia'),1)}M", a5)
 chk("A5", "tiers", f"${int(rnd(tam))}M", a5); chk("A5", "SAM", f"${int(rnd(sam))}M", a5); chk("A5", "SOM", f"${rnd(som,1)}M", a5)
 chk("A5", "SOM build", f"{int(rnd(fac[4]))} × ${int(ue('Fee a year on one loan')/1000)}K + {int(rnd(jobs[4]))} × $42K", a5)
-chk("A5", "three sizes", f"$40M is the market’s average job, ${int(rnd(iv('Average size of a construction loan across the market')))}M its average facility (1.2 times), ${int(rnd(fa[0]))}M", a5)
+chk("A5", "three sizes", f"The average facility is ${int(rnd(iv('Average size of a construction loan across the market')))}M (1.2 times); IRIS targets ${int(rnd(fa[0]))}M facilities", a5)
 chk("A5 notes", "TAM", f"TAM = {int(round(live_dev)):,} × $72,000 + {int(round(live_oth))} × $42,000 + $4.9M = ${rnd(tam,1)}M", a5n)
 chk("A5 notes", "SAM", f"= ${rnd(sam,1)}M (D-54)", a5n)
 chk("A5 notes", "Queensland", f"{int(round(mv('Live jobs of $10M or more, Queensland')))} live jobs and ${rnd(qm,1)}M", a5n)
