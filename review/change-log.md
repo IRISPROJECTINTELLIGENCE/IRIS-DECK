@@ -402,3 +402,4 @@ About 35 owner comment threads actioned: problem narrative broadened; "report" r
 - 29 Nov 2026 18:40, slide 3 (v910): left headline changed from "9 months" to "$4.4M / over the lender's reports. The lender learned 9 months later." so the two cards no longer both lead with months (owner).
 - 29 Nov 2026 18:50, slide 3 (v911): left headline is now "The builder's word / is all the lender has on what the job will cost to finish, and when"; the Project A figures went back to slide 5 alone (owner: it doubled up with the evidence slide).
 - 29 Nov 2026 19:16, slide 3 (v913): left headline is now "24 drawdowns / on a two-year build, each approved on the builder's cost to finish" (the monthly drawdown sign-off, the pain the owner agreed); built on the owner's in-page heading edit.
+- 29 Nov 2026 19:19, slide 3 (v914): left headline is now "Each drawdown / is paid on a cost to finish the lender can't check"; the 24 was dropped because the count varies by job (owner).
