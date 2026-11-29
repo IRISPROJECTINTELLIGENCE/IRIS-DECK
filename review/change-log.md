@@ -400,3 +400,4 @@ About 35 owner comment threads actioned: problem narrative broadened; "report" r
 
 - 29 Nov 2026 18:25, slide 3 (v909): at the owner's direction the left headline "Monthly" became "9 months / before the lender learned the job was $4.4M over its reports", from Project A on slide 5 (altered record set, tagged on the slide as one of the three real jobs); Today line and notes updated. Owner's in-page layout edits synced.
 - 29 Nov 2026 18:40, slide 3 (v910): left headline changed from "9 months" to "$4.4M / over the lender's reports. The lender learned 9 months later." so the two cards no longer both lead with months (owner).
+- 29 Nov 2026 18:50, slide 3 (v911): left headline is now "The builder's word / is all the lender has on what the job will cost to finish, and when"; the Project A figures went back to slide 5 alone (owner: it doubled up with the evidence slide).
