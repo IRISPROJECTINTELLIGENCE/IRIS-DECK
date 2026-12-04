@@ -30,7 +30,7 @@ PAGES = [
   cols=["460px", "520px", "1fr"], head=["Lender decision", "Made today on", "What IRIS adds"],
   rows=[
    [("Release a drawdown", "key"), "The QS report and the builder’s claim", "The cost and time records behind the claim"],
-   [("Confirm the job can finish", "key"), "The contract price left to pay", "The builder’s own cost to finish"],
+   [("Confirm the job can finish", "key"), "The contract price left to pay", "The builder’s own cost to complete"],
    [("Judge the completion date", "key"), "The programme, as submitted", "Delays, notices and insight on labour on site"],
    [("Refinance or extend", "key"), "The borrower’s information", "Each risk traced to its record"],
    [("Step in when a builder fails", "key"), "Records rebuilt by hand", "Where the job stands from day one, reconciled from the existing records"],
