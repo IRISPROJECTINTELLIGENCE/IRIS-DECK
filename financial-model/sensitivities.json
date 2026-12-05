@@ -1,0 +1,298 @@
+{
+ "base": {
+  "rev5": 40491244.5806452,
+  "ebitda5": 28840432.8366985,
+  "arr60": 49166298.6666667,
+  "low_cash": 261283.638888888,
+  "ebitda3": 4095946.07992832,
+  "neg_month": 99
+ },
+ "variants": [
+  {
+   "group": "Average size of the loans using IRIS (base $80M)",
+   "change": "$60M",
+   "kind": "one",
+   "rev5": 31279744.5806452,
+   "ebitda5": 20194196.8366985,
+   "arr60": 37988965.3333333,
+   "low_cash": 259230.75,
+   "ebitda3": 2270670.07992832,
+   "neg_month": 99
+  },
+  {
+   "group": "Average size of the loans using IRIS (base $80M)",
+   "change": "$100M",
+   "kind": "one",
+   "rev5": 49702744.5806452,
+   "ebitda5": 37486668.8366985,
+   "arr60": 60343632,
+   "low_cash": 263336.527777777,
+   "ebitda3": 5921222.07992832,
+   "neg_month": 99
+  },
+  {
+   "group": "Fee on each loan (base 0.15% a year)",
+   "change": "0.10% a year",
+   "kind": "one",
+   "rev5": 28209244.5806452,
+   "ebitda5": 17312118.1700318,
+   "arr60": 34263187.5555556,
+   "low_cash": 258546.453703703,
+   "ebitda3": 1662244.74659498,
+   "neg_month": 99
+  },
+  {
+   "group": "Fee on each loan (base 0.15% a year)",
+   "change": "0.20% a year",
+   "kind": "one",
+   "rev5": 52773244.5806452,
+   "ebitda5": 40368747.5033652,
+   "arr60": 64069409.7777778,
+   "low_cash": 264020.824074074,
+   "ebitda3": 6529647.41326165,
+   "neg_month": 99
+  },
+  {
+   "group": "New loans per lender a month (base 0.8)",
+   "change": "0.5",
+   "kind": "one",
+   "rev5": 30863317.5806452,
+   "ebitda5": 20337418.0866985,
+   "arr60": 37166886.6666667,
+   "low_cash": 260880.138888888,
+   "ebitda3": 2511268.82992832,
+   "neg_month": 99
+  },
+  {
+   "group": "New loans per lender a month (base 0.8)",
+   "change": "1.0",
+   "kind": "one",
+   "rev5": 46909862.5806452,
+   "ebitda5": 34509109.3366985,
+   "arr60": 57165906.6666667,
+   "low_cash": 261552.638888888,
+   "ebitda3": 5152397.57992831,
+   "neg_month": 99
+  },
+  {
+   "group": "Lender start dates (base: first lender at month 12)",
+   "change": "Every lender six months later",
+   "kind": "one",
+   "rev5": 31927045.2473118,
+   "ebitda5": 21012926.3366985,
+   "arr60": 40460448,
+   "low_cash": 259668.75,
+   "ebitda3": 705844.368817204,
+   "neg_month": 99
+  },
+  {
+   "group": "Existing loans each lender re-signs (base 10)",
+   "change": "5",
+   "kind": "one",
+   "rev5": 34776519.5806452,
+   "ebitda5": 23711009.9200318,
+   "arr60": 42654365.3333334,
+   "low_cash": 262545.444444444,
+   "ebitda3": 2813471.77437276,
+   "neg_month": 99
+  },
+  {
+   "group": "Existing loans each lender re-signs (base 10)",
+   "change": "15",
+   "kind": "one",
+   "rev5": 46205969.5806452,
+   "ebitda5": 33969855.7533652,
+   "arr60": 55678232,
+   "low_cash": 260021.833333333,
+   "ebitda3": 5378420.38548387,
+   "neg_month": 99
+  },
+  {
+   "group": "Months each loan stays on IRIS (base 24)",
+   "change": "18 months",
+   "kind": "one",
+   "rev5": 34499818.3584229,
+   "ebitda5": 23005188.2811429,
+   "arr60": 41394944,
+   "low_cash": 261283.638888888,
+   "ebitda3": 3761837.24659498,
+   "neg_month": 99
+  },
+  {
+   "group": "Months each loan stays on IRIS (base 24)",
+   "change": "36 months",
+   "kind": "one",
+   "rev5": 47100521.2473118,
+   "ebitda5": 35277422.0033652,
+   "arr60": 58911373.3333333,
+   "low_cash": 261283.638888888,
+   "ebitda3": 4103792.07992832,
+   "neg_month": 99
+  },
+  {
+   "group": "Builder subscription (base $3,500 a month)",
+   "change": "$2,500 a month",
+   "kind": "one",
+   "rev5": 39589244.5806452,
+   "ebitda5": 27938432.8366985,
+   "arr60": 48062298.6666667,
+   "low_cash": 193553.25,
+   "ebitda3": 3763946.07992832,
+   "neg_month": 99
+  },
+  {
+   "group": "Builder subscription (base $3,500 a month)",
+   "change": "$5,000 a month",
+   "kind": "one",
+   "rev5": 41844244.5806452,
+   "ebitda5": 30193432.8366985,
+   "arr60": 50822298.6666667,
+   "low_cash": 343783.333333333,
+   "ebitda3": 4593946.07992832,
+   "neg_month": 99
+  },
+  {
+   "group": "Team cap (base 20 people)",
+   "change": "25 people",
+   "kind": "one",
+   "rev5": 40491244.5806452,
+   "ebitda5": 28133657.0130985,
+   "arr60": 49166298.6666667,
+   "low_cash": 261283.638888888,
+   "ebitda3": 3518569.27992832,
+   "neg_month": 99
+  },
+  {
+   "group": "Team cap (base 20 people)",
+   "change": "30 people",
+   "kind": "one",
+   "rev5": 40491244.5806452,
+   "ebitda5": 27426881.1894985,
+   "arr60": 49166298.6666667,
+   "low_cash": 261283.638888888,
+   "ebitda3": 3352018.27992832,
+   "neg_month": 99
+  },
+  {
+   "group": "Director salary in Years 1 and 2 (base $100,000)",
+   "change": "$140,000",
+   "kind": "one",
+   "rev5": 40491244.5806452,
+   "ebitda5": 28840432.8366985,
+   "arr60": 49166298.6666667,
+   "low_cash": 163843.638888889,
+   "ebitda3": 4095946.07992832,
+   "neg_month": 99
+  },
+  {
+   "group": "Share of jobs that stall in a year (base 4%)",
+   "change": "2%",
+   "kind": "one",
+   "rev5": 40362283.5806452,
+   "ebitda5": 28711471.8366985,
+   "arr60": 49009816,
+   "low_cash": 261283.638888888,
+   "ebitda3": 4075271.19103943,
+   "neg_month": 99
+  },
+  {
+   "group": "Share of jobs that stall in a year (base 4%)",
+   "change": "6%",
+   "kind": "one",
+   "rev5": 40620205.5806452,
+   "ebitda5": 28969393.8366985,
+   "arr60": 49322781.3333333,
+   "low_cash": 261283.638888888,
+   "ebitda3": 4116620.9688172,
+   "neg_month": 99
+  },
+  {
+   "group": "Seed round timing (base month 15)",
+   "change": "Month 18",
+   "kind": "one",
+   "rev5": 40491244.5806452,
+   "ebitda5": 28840432.8366985,
+   "arr60": 49166298.6666667,
+   "low_cash": 163052.916666666,
+   "ebitda3": 4095946.07992832,
+   "neg_month": 99
+  },
+  {
+   "group": "Lenders start later, or not at all",
+   "change": "Every lender twelve months later",
+   "kind": "down",
+   "rev5": 24057675.9139785,
+   "ebitda5": 13921161.3366985,
+   "arr60": 31805618.6666667,
+   "low_cash": 259668.75,
+   "ebitda3": -1271995.99784946,
+   "neg_month": 99
+  },
+  {
+   "group": "Lenders start later, or not at all",
+   "change": "No lender in five years: builders and assessments alone",
+   "kind": "down",
+   "rev5": 3387322.58064516,
+   "ebitda5": -3296389.88639484,
+   "arr60": 4144000,
+   "low_cash": -5677306.31370667,
+   "ebitda3": -1846912.5311828,
+   "neg_month": 39
+  },
+  {
+   "group": "Lenders stop early",
+   "change": "Each lender stops adding new loans after three years",
+   "kind": "down",
+   "rev5": 39492300.5806452,
+   "ebitda5": 28118856.8366985,
+   "arr60": 46942842.6666667,
+   "low_cash": 261283.638888888,
+   "ebitda3": 4095946.07992832,
+   "neg_month": 99
+  },
+  {
+   "group": "Seed round ($3M at month 15)",
+   "change": "At month 21",
+   "kind": "down",
+   "rev5": 40491244.5806452,
+   "ebitda5": 28840432.8366985,
+   "arr60": 49166298.6666667,
+   "low_cash": 17564.3333333327,
+   "ebitda3": 4095946.07992832,
+   "neg_month": 99
+  },
+  {
+   "group": "Seed round ($3M at month 15)",
+   "change": "$1.5M",
+   "kind": "down",
+   "rev5": 40491244.5806452,
+   "ebitda5": 28840432.8366985,
+   "arr60": 49166298.6666667,
+   "low_cash": 261283.638888888,
+   "ebitda3": 4095946.07992832,
+   "neg_month": 99
+  },
+  {
+   "group": "Seed round ($3M at month 15)",
+   "change": "No seed",
+   "kind": "down",
+   "rev5": 40491244.5806452,
+   "ebitda5": 28840432.8366985,
+   "arr60": 49166298.6666667,
+   "low_cash": 17564.3333333327,
+   "ebitda3": 4095946.07992832,
+   "neg_month": 99
+  },
+  {
+   "group": "Lenders late and a smaller, later seed",
+   "change": "Lenders twelve months later and a $1.5M seed at month 21",
+   "kind": "down",
+   "rev5": 24057675.9139785,
+   "ebitda5": 13921161.3366985,
+   "arr60": 31805618.6666667,
+   "low_cash": -374961.048480288,
+   "ebitda3": -1271995.99784946,
+   "neg_month": 19
+  }
+ ]
+}
